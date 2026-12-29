@@ -158,7 +158,7 @@ export class TitleScreen {
     // Browsers hold sound back until the first press or key; say so while they do (`body[data-waiting]`).
     const hint = document.createElement("p");
     hint.className = "title-hint";
-    hint.textContent = "Click or press any key for sound";
+    hint.textContent = window.matchMedia("(hover: none)").matches ? "Tap for sound" : "Click or press any key for sound";
     column.append(menu, hint);
     const focus = from === "new" ? fresh : from === "options" ? options : from === "dev" ? dev : menu.querySelector("button");
     focus?.focus({ preventScroll: true });

@@ -92,6 +92,18 @@ export class AudioEngine {
     this.asked = -Infinity;
     /** Told when sound starts or stops, for whatever shows it. */
     this.onChange = () => {};
+    /** Whether `ctx` is the one that plays, made by `start`, and not one given to `build` to measure in. */
+    this.live = false;
+    // A finger going down is not yet permission to play on a phone: iOS takes it only as the finger lifts. So
+    // whatever asked on the way down is asked again on the way up, on every page.
+    if (typeof window !== "undefined") {
+      for (const type of ["pointerup", "touchend", "click"]) window.addEventListener(type, () => this.wake(), true);
+    }
+  }
+
+  /** Resume the live context if something has asked for sound and it is not yet running. */
+  wake() {
+    if (this.live && this.ctx && this.ctx.state !== "running") this.ctx.resume();
   }
 
   /** Whether anything can be heard: it runs and is not turned off. A page is silent until its first press or key. */
@@ -125,11 +137,12 @@ export class AudioEngine {
     if (!Ctor) return;
     if (!this.running) this.asked = performance.now();
     if (!this.ctx) {
+      this.live = true;
       const ctx = /** @type {AudioContext} */ (new Ctor());
       ctx.onstatechange = () => this.onChange();
       this.build(ctx);
     }
-    if (this.ctx?.state === "suspended") this.ctx.resume();
+    this.wake();
   }
 
   /**
