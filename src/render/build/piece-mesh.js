@@ -8,6 +8,7 @@ import { atCopy, wayAt } from "../../core/build/pieces.js";
 import { turned } from "../../core/build/turn.js";
 import { PaintedKit } from "./finish.js";
 import { MAIN, SECOND } from "./maker.js";
+import { radialTexture } from "../soft-texture.js";
 
 /** @typedef {import("../../core/build/pieces.js").Piece} Piece */
 /** @typedef {import("../../core/build/pieces.js").Copy} Copy */
@@ -44,20 +45,10 @@ export function coatWith(paint) {
   return (/** @type {import("./finish.js").Coat} */ c) => ({ main: c.finish === 22 ? glow : put(c.main), second: put(c.second), finish: c.finish === 0 ? finish : c.finish });
 }
 
-/** A soft round light. @type {THREE.CanvasTexture | null} */
+/** A soft round light. @type {THREE.DataTexture | null} */
 let glowMap = null;
 export function glowTexture() {
-  if (glowMap) return glowMap;
-  const c = document.createElement("canvas");
-  c.width = c.height = 64;
-  const x = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d"));
-  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, "rgba(255,255,255,1)");
-  g.addColorStop(0.25, "rgba(255,255,255,0.55)");
-  g.addColorStop(1, "rgba(255,255,255,0)");
-  x.fillStyle = g;
-  x.fillRect(0, 0, 64, 64);
-  glowMap = new THREE.CanvasTexture(c);
+  glowMap ??= radialTexture(64, [[0, 255, 255, 255, 1], [0.25, 255, 255, 255, 0.55], [1, 255, 255, 255, 0]]);
   return glowMap;
 }
 

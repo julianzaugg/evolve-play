@@ -18,6 +18,7 @@ import { groundStyle } from "./ground-paint.js";
 import { RIVER_MAP_SIZE } from "./river-map.js";
 import { Rubble } from "./rubble.js";
 import { SPLIT, childKeysOf, coverSet, drawnReach, easeOf, flatten, MAX_LEVEL, nodeKey, selectTree, shadowShows } from "./lod.js";
+import { radialTexture } from "../soft-texture.js";
 import {
   HOT_SPOTS,
   REAL_WATER,
@@ -413,7 +414,7 @@ export class PlanetView {
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
     this.stars = new THREE.Points(g, new THREE.PointsMaterial({ size: 1.6, sizeAttenuation: false, vertexColors: true }));
     this.background.add(this.stars);
-    const sunTex = new THREE.CanvasTexture(sunSprite());
+    const sunTex = sunSprite();
     this.sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: sunTex, depthWrite: false, blending: THREE.AdditiveBlending }));
     this.sunSprite.scale.setScalar(9);
     this.background.add(this.sunSprite);
@@ -1068,17 +1069,5 @@ function placeChunk(mesh, centre) {
 
 /** A soft round glow for the sun seen from space. */
 function sunSprite() {
-  const size = 128;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const g = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
-  const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  grad.addColorStop(0, "rgba(255,255,245,1)");
-  grad.addColorStop(0.08, "rgba(255,250,230,1)");
-  grad.addColorStop(0.2, "rgba(255,220,170,0.35)");
-  grad.addColorStop(1, "rgba(255,200,150,0)");
-  g.fillStyle = grad;
-  g.fillRect(0, 0, size, size);
-  return canvas;
+  return radialTexture(128, [[0, 255, 255, 245, 1], [0.08, 255, 250, 230, 1], [0.2, 255, 220, 170, 0.35], [1, 255, 200, 150, 0]]);
 }

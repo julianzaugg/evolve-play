@@ -21,6 +21,7 @@ import { DAIS, makeGlade } from "./editor-glade.js";
 import { EditorHandles } from "./editor-handles.js";
 import { EditorHighlight } from "./editor-highlight.js";
 import { vertebraGeometry } from "./vertebra-mesh.js";
+import { radialTexture } from "../soft-texture.js";
 
 /** Keys that ask a driven creature for an action (`src/render/anim/library.js`). */
 const DRIVE_ACTIONS = /** @type {Readonly<Record<string, string>>} */ (Object.freeze({ c: "call", f: "eat", r: "display" }));
@@ -1623,16 +1624,7 @@ export class EditorView {
 
 /** A soft round glow, amber. */
 function glowTexture() {
-  const c = document.createElement("canvas");
-  c.width = c.height = 128;
-  const g = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d"));
-  const r = g.createRadialGradient(64, 64, 4, 64, 64, 64);
-  r.addColorStop(0, "rgba(255, 176, 72, 0.75)");
-  r.addColorStop(0.45, "rgba(255, 132, 44, 0.36)");
-  r.addColorStop(1, "rgba(255, 110, 30, 0)");
-  g.fillStyle = r;
-  g.fillRect(0, 0, 128, 128);
-  const t = new THREE.CanvasTexture(c);
+  const t = radialTexture(128, [[0, 255, 176, 72, 0.75], [0.45, 255, 132, 44, 0.36], [1, 255, 110, 30, 0]], { inner: 4 });
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }

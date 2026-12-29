@@ -13,6 +13,7 @@ import { wrapDelta } from "../../core/spatial.js";
 import { hash01 } from "../procedural.js";
 import { Instances } from "./instances.js";
 import { poolView } from "./pool-camera.js";
+import { radialTexture } from "../soft-texture.js";
 
 /** @typedef {import("../camera.js").Camera} Camera */
 /** @typedef {import("../draw-cell-stage.js").CellStageRenderer} CellStageRenderer */
@@ -26,10 +27,10 @@ const STONE_ROOT = 1.5;
 /** How far under the play plane its waist lies, over its radius: its top comes nearly up to the plane. */
 const STONE_SUNK = 0.62;
 /** How much of the water's colour lies over a stone's top, and over its flanks at the waist. */
-const WATER_TOP = 0.46;
-const WATER_WAIST = 0.9;
+const WATER_TOP = 0.3;
+const WATER_WAIST = 0.8;
 /** How much of the water's colour the algae on it take. */
-const WATER_ALGAE = 0.44;
+const WATER_ALGAE = 0.36;
 /** World units of rock edge per algal strand, and a strand's longest reach out from the stone (as in 2D). */
 const STRAND_EVERY = 1.6;
 const STRAND_LENGTH = 6.5;
@@ -190,18 +191,7 @@ function stoneMaterial() {
 
 /** A stone's foot, a soft round darkness fading out into the water. */
 function shadowTexture() {
-  const size = 64;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const g = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
-  const r = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  r.addColorStop(0, "rgba(255,255,255,0.95)");
-  r.addColorStop(0.5, "rgba(255,255,255,0.8)");
-  r.addColorStop(0.75, "rgba(255,255,255,0.32)");
-  r.addColorStop(1, "rgba(255,255,255,0)");
-  g.fillStyle = r;
-  g.fillRect(0, 0, size, size);
-  return new THREE.CanvasTexture(canvas);
+  return radialTexture(64, [[0, 255, 255, 255, 0.95], [0.5, 255, 255, 255, 0.8], [0.75, 255, 255, 255, 0.32], [1, 255, 255, 255, 0]]);
 }
 
 /** Every rock in view, in 3D. Build once; `update` each frame. */
