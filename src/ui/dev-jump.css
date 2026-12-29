@@ -1,0 +1,128 @@
+/* The play-test panel (src/ui/dev-jump.js): stage buttons, then that stage's parameters, then the jump. */
+.dev-jump {
+  display: grid;
+  gap: 8px;
+}
+.jump-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.jump-stages button {
+  padding: 3px 8px;
+  font-size: 12px;
+}
+.jump-stages button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.jump-stages button:disabled:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.jump-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.jump-params {
+  display: grid;
+  gap: 6px;
+}
+.jump-row {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr) 46px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.jump-label {
+  color: var(--muted);
+}
+.jump-row output {
+  text-align: right;
+  font: 11px ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--fg);
+  white-space: nowrap;
+}
+.jump-row input[type="range"] {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.jump-select,
+.jump-text {
+  grid-template-columns: 118px minmax(0, 1fr);
+}
+.jump-row select,
+.jump-row input[type="text"] {
+  min-width: 0;
+  font: inherit;
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  padding: 3px 6px;
+}
+.jump-row select option {
+  background: var(--panel-solid);
+}
+.jump-bool {
+  grid-template-columns: auto minmax(0, 1fr);
+  justify-content: start;
+  cursor: pointer;
+}
+.jump-bool input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+.jump-bool .jump-label {
+  color: var(--fg);
+}
+.jump-genes {
+  display: grid;
+  grid-template-columns: none;
+  gap: 4px;
+}
+.jump-genes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.jump-genes-head button {
+  padding: 2px 8px;
+  font-size: 12px;
+}
+.jump-gene {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr) 32px 22px;
+  align-items: center;
+  gap: 8px;
+}
+.jump-gene select {
+  min-width: 0;
+  font: inherit;
+  font-size: 12px;
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  padding: 2px 4px;
+}
+.jump-gene .jump-drop {
+  padding: 0;
+  width: 22px;
+  height: 22px;
+  line-height: 1;
+}
+.jump-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+/* As a page of the game menu. */
+.modal-panel.jump-page {
+  width: min(420px, 100%);
+}

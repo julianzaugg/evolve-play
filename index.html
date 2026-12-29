@@ -1,0 +1,1258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Evolve</title>
+    <link rel="stylesheet" href="./src/ui/theme.css" />
+    <link rel="stylesheet" href="./src/ui/cell-creator/cell-creator.css" />
+    <link rel="stylesheet" href="./src/ui/menu.css" />
+    <link rel="stylesheet" href="./src/ui/title/title.css" />
+    <link rel="stylesheet" href="./src/ui/dev-jump.css" />
+    <link rel="stylesheet" href="./src/ui/space.css" />
+    <link rel="stylesheet" href="./src/ui/space-hud.css" />
+    <link rel="stylesheet" href="./src/ui/creature-editor/creature-editor.css" />
+    <link rel="stylesheet" href="./src/ui/brood-screen.css" />
+    <link rel="stylesheet" href="./src/ui/ship-editor/ship-editor.css" />
+    <link rel="stylesheet" href="./src/ui/space-contact/contact-screen.css" />
+    <link rel="stylesheet" href="./src/ui/space-contact/trade-table.css" />
+    <link rel="stylesheet" href="./src/ui/space-stores.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--fg);
+        font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+        overflow: hidden;
+      }
+      #world,
+      #under,
+      #deep {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+      }
+      #planet {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+        background: #000;
+        cursor: grab;
+      }
+      #planet:active {
+        cursor: grabbing;
+      }
+      /* Over the globe the 2D canvas only draws markers; the globe takes the pointer. */
+      body[data-mode="planet"] #world {
+        pointer-events: none;
+      }
+      /* In the Cell stage the three.js canvas draws the cells, between #under and #world. */
+      body[data-mode="cell"] #planet {
+        background: transparent;
+        pointer-events: none;
+      }
+      body[data-mode="cell"][data-cells="2d"] #planet {
+        display: none;
+      }
+      /* The Cell stage's canvas stack: the depths (3D, small and blurred), the world not yet in 3D, the 3D
+         cells, then #world for overlays. */
+      #under,
+      #deep {
+        display: none;
+        pointer-events: none;
+      }
+      body[data-mode="cell"] #under,
+      body[data-mode="cell"] #deep {
+        display: block;
+      }
+      body[data-mode="cell"] #world {
+        cursor: crosshair;
+      }
+      body[data-space="system"] #minimap-panel,
+      body[data-space="galaxy"] #minimap-panel,
+      body[data-space="away"] #minimap-panel,
+      body[data-mode="cell"] .planet-ui,
+      body[data-mode="planet"] #cell-hud {
+        display: none;
+      }
+      .panel {
+        position: fixed;
+        background: var(--panel);
+        border-radius: 8px;
+        padding: 10px 12px;
+        backdrop-filter: blur(6px);
+      }
+      #intro {
+        top: 16px;
+        left: 16px;
+        max-width: min(360px, calc(100vw - 56px));
+        /* Clear of the planet's status line at the bottom left. */
+        max-height: calc(100vh - 112px);
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+        box-sizing: border-box;
+      }
+      #intro h1 {
+        font-size: 16px;
+        margin: 0;
+      }
+      .intro-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 0 0 4px;
+      }
+      #planet-sound {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 3px 6px 3px 9px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      #planet-sound:hover {
+        color: var(--fg);
+      }
+      #intro p {
+        margin: 0 0 8px;
+        color: var(--muted);
+      }
+      #site {
+        margin: 2px 0 12px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        background: rgba(255, 224, 138, 0.08);
+        border: 1px solid rgba(255, 224, 138, 0.25);
+      }
+      #site p {
+        color: var(--fg);
+        margin: 0 0 8px;
+      }
+      #site-options {
+        display: grid;
+        gap: 6px;
+        margin: 0 0 10px;
+      }
+      #site-options:empty {
+        display: none;
+      }
+      .site-option {
+        display: grid;
+        gap: 1px;
+        text-align: left;
+        padding: 6px 9px;
+        background: rgba(255, 255, 255, 0.04);
+      }
+      /* How the first cell lives: herbivore, omnivore or carnivore, as Spore asks at the start. */
+      #way-options {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        margin: 0 0 10px;
+      }
+      #way-options[hidden] {
+        display: none;
+      }
+      #way-options p {
+        grid-column: 1 / -1;
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .way-option {
+        --way-line: #14202a;
+        display: grid;
+        justify-items: center;
+        gap: 3px;
+        padding: 8px 4px 6px;
+        font-size: 12px;
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .way-option svg {
+        width: 26px;
+        height: 26px;
+        color: var(--way);
+      }
+      .way-option[aria-checked="true"] {
+        border-color: var(--way);
+        background: color-mix(in srgb, var(--way) 20%, transparent);
+      }
+      .site-option span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .site-option .site-hint {
+        color: rgba(230, 233, 227, 0.8);
+      }
+      .site-option[aria-pressed="true"] {
+        color: var(--fg);
+        background: rgba(255, 224, 138, 0.12);
+        border-color: var(--gold);
+      }
+      #hud {
+        left: 16px;
+        bottom: 16px;
+        font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+        white-space: pre-wrap;
+        max-width: calc(100vw - 340px);
+        pointer-events: none;
+      }
+      #seed-form {
+        display: flex;
+        gap: 6px;
+        margin: 0 0 10px;
+      }
+      #seed-form input {
+        flex: 1;
+        min-width: 0;
+        font: inherit;
+        color: var(--fg);
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 6px;
+        padding: 5px 8px;
+      }
+      #minimap-panel {
+        right: 16px;
+        bottom: 16px;
+        padding: 6px;
+      }
+      #minimap {
+        display: block;
+        width: 280px;
+        height: 140px;
+        border-radius: 4px;
+        cursor: crosshair;
+      }
+      #fade {
+        position: fixed;
+        inset: 0;
+        background: #0a1a1c;
+        opacity: 0;
+        z-index: 30;
+        pointer-events: none;
+        transition: opacity 0.35s ease;
+      }
+      /* From the title and into the introduction, the dark is space, not water. */
+      body[data-opening] #fade {
+        background: #000;
+      }
+      #fade.on {
+        opacity: 1;
+      }
+
+      /* Cell stage HUD */
+      #cell-hud h2 {
+        font-size: 15px;
+        margin: 0 0 2px;
+      }
+      #cell-hud h3 {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin: 0 0 8px;
+      }
+      .cell-status {
+        top: 16px;
+        left: 16px;
+        width: min(238px, calc(100vw - 56px));
+        border-radius: 12px;
+        padding: 10px 12px 8px;
+      }
+      /* What is only for the curious. */
+      .cell-more {
+        margin-top: 6px;
+        font-size: 12px;
+      }
+      .cell-more summary {
+        width: max-content;
+        color: var(--muted);
+        cursor: pointer;
+      }
+      .cell-more summary:hover {
+        color: var(--fg);
+      }
+      .cell-more .cell-place {
+        margin: 6px 0 4px;
+      }
+      .cell-more .energy-burn {
+        margin: 0 0 6px;
+      }
+      .cell-place {
+        color: var(--muted);
+        margin: 0 0 10px;
+      }
+      .species {
+        display: block;
+        width: 100%;
+        margin: 0 0 2px;
+        padding: 1px 4px;
+        margin-left: -4px;
+        font: italic 600 13px Georgia, "Times New Roman", serif;
+        color: var(--gold);
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 4px;
+      }
+      .species:hover {
+        border-color: rgba(255, 255, 255, 0.12);
+      }
+      .species:focus {
+        outline: none;
+        border-color: var(--gold);
+        background: rgba(0, 0, 0, 0.25);
+      }
+      .ancestor:last-child {
+        background: rgba(255, 236, 170, 0.14);
+        box-shadow: 0 0 0 1px rgba(255, 236, 170, 0.4);
+      }
+      .species {
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+      .energy {
+        height: 10px;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+      }
+      .energy-fill {
+        height: 100%;
+        width: 0;
+        border-radius: 5px;
+        background: linear-gradient(90deg, #5fae6f, var(--gold));
+        transition: width 0.15s linear;
+      }
+      .energy.danger .energy-fill {
+        background: linear-gradient(90deg, #c4523f, #ff9a8a);
+      }
+      .energy {
+        position: relative;
+      }
+      /* Stores beyond what dividing needs, drawn over the full bar: the cushion before readiness lapses. */
+      .energy-extra {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 0;
+        background: repeating-linear-gradient(-45deg, rgba(255, 250, 220, 0.75) 0 3px, rgba(255, 250, 220, 0.35) 3px 6px);
+        transition: width 0.15s linear;
+      }
+      /* The climb: one bar along the bottom, a stretch of it to each size, filled by meals, as Spore's is. */
+      .climb {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        pointer-events: none;
+      }
+      .grow {
+        position: relative;
+        height: 18px;
+        background: linear-gradient(180deg, rgba(38, 66, 128, 0.92), rgba(20, 36, 82, 0.95));
+        border-top: 1px solid rgba(170, 205, 255, 0.35);
+        overflow: hidden;
+      }
+      .grow-fill {
+        height: 100%;
+        width: 0;
+        background: linear-gradient(180deg, #a6ee6a, #4fae35 55%, #37862a);
+        box-shadow: 0 0 10px rgba(150, 240, 110, 0.6);
+        transition: width 0.4s ease-out;
+      }
+      .climb-steps {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 11px;
+        line-height: 17px;
+        text-align: center;
+        color: rgba(225, 238, 255, 0.55);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+      }
+      .climb-steps li + li {
+        border-left: 1px solid rgba(190, 215, 255, 0.4);
+      }
+      .climb-steps li[data-at="here"] {
+        color: #fff;
+        font-weight: 700;
+      }
+      .climb-steps li[data-at="past"] {
+        color: rgba(240, 255, 232, 0.85);
+      }
+      .grow.full .grow-fill {
+        animation: grow-ready 1.1s ease-in-out infinite;
+      }
+      @keyframes grow-ready {
+        50% {
+          filter: brightness(1.35);
+        }
+      }
+      .grow-label {
+        width: max-content;
+        max-width: calc(100vw - 32px);
+        margin: 0 auto 6px;
+        font-size: 12px;
+        color: rgba(235, 244, 255, 0.85);
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+      }
+      /* The line's way of living: from plants to meat, and the parts that serve it. */
+      .way {
+        --way-line: #14202a;
+        margin: 2px 0 6px;
+        padding-top: 9px;
+        border-top: 1px solid var(--border);
+      }
+      .way-line {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        justify-items: center;
+        padding-bottom: 9px;
+      }
+      .way-line::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 4px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, #7fd45f 0 28%, #6cc3f0 40% 60%, #ff7d66 72%);
+        opacity: 0.65;
+      }
+      .way-mark {
+        position: absolute;
+        bottom: -3px;
+        z-index: 1;
+        width: 10px;
+        height: 10px;
+        margin-left: -5px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 0 0 2px var(--way), 0 1px 4px rgba(0, 0, 0, 0.6);
+        transition: left 0.5s ease-out;
+      }
+      .way-stop {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        color: var(--muted);
+        opacity: 0.6;
+        cursor: help;
+      }
+      .way-stop svg {
+        width: 19px;
+        height: 19px;
+      }
+      .way-stop[data-on="true"] {
+        color: #14202a;
+        background: var(--way);
+        opacity: 1;
+      }
+      .way-name {
+        margin: 9px 0 5px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .way-steps {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 12px;
+      }
+      .way-steps li {
+        position: relative;
+        padding: 1px 0 1px 18px;
+        color: var(--muted);
+      }
+      .way-steps li b {
+        font-weight: 500;
+      }
+      .way-steps li::before {
+        content: "";
+        position: absolute;
+        left: 3px;
+        top: 6px;
+        width: 7px;
+        height: 7px;
+        border: 1.5px solid currentColor;
+        border-radius: 50%;
+        opacity: 0.6;
+      }
+      .way-steps li[data-state="done"]::before {
+        content: "\2713";
+        top: 0;
+        left: 1px;
+        width: auto;
+        height: auto;
+        border: 0;
+        color: var(--way);
+        font-weight: 800;
+        opacity: 1;
+      }
+      .way-steps li[data-state="next"] {
+        margin: 2px 0;
+        color: var(--fg);
+      }
+      .way-steps li[data-state="next"]::before {
+        border-color: var(--way);
+        background: var(--way);
+        opacity: 1;
+      }
+      .way-steps li[data-state="next"] b {
+        font-weight: 700;
+      }
+      .way-bite {
+        margin: 8px 0 0;
+        font-size: 11px;
+        line-height: 1.4;
+        opacity: 0.72;
+      }
+      .way-bite b {
+        display: block;
+      }
+      .way-steps li span {
+        display: block;
+        color: var(--muted);
+        font-size: 11.5px;
+        line-height: 1.35;
+      }
+      .goal[hidden] {
+        display: none;
+      }
+      .energy-label.danger {
+        color: var(--bad);
+        font-weight: 600;
+      }
+      .energy-label {
+        margin: 4px 0 8px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .energy-burn {
+        margin: -4px 0 8px;
+        font-size: 11px;
+        color: var(--muted);
+        opacity: 0.8;
+      }
+      .energy-burn:empty {
+        display: none;
+      }
+      /* A body's cells: what it has left of itself, in little bricks, where a lone cell has one life. */
+      .body-cells {
+        height: 14px;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+      }
+      .body-cells div {
+        height: 100%;
+        background:
+          repeating-linear-gradient(90deg, transparent 0 9px, rgba(8, 24, 30, 0.6) 9px 11px),
+          linear-gradient(90deg, #35b7a6, #8ff0c9);
+        transition: width 0.25s ease-out;
+      }
+      .body-cells.low div,
+      .body-cells.hurt div {
+        background:
+          repeating-linear-gradient(90deg, transparent 0 9px, rgba(8, 24, 30, 0.6) 9px 11px),
+          linear-gradient(90deg, #c4523f, #ff9a8a);
+      }
+      .body-cells[hidden],
+      .body-cells-label[hidden] {
+        display: none;
+      }
+      .body-cells-label {
+        margin: 4px 0 8px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      #cell-hud[data-body="many"] .cell-status {
+        border-color: rgba(120, 232, 205, 0.55);
+      }
+      #cell-hud[data-body="many"] .stage-heading {
+        color: #9cf2da;
+      }
+      /* The call for a mate: quiet with nothing new, gold with new parts to put on, rose while calling. */
+      .layout-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+        margin: 0 0 10px;
+        padding: 5px 10px;
+        font-size: 12px;
+        color: var(--muted);
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .layout-btn:hover {
+        color: var(--fg);
+      }
+      .layout-btn.news {
+        color: var(--fg);
+        border-color: var(--gold);
+        background: rgba(255, 214, 102, 0.14);
+      }
+      .layout-btn .mate-text {
+        flex: 1;
+        text-align: left;
+      }
+      .mate-news {
+        padding: 1px 7px;
+        border-radius: 9px;
+        background: var(--gold);
+        color: #2b2106;
+        font-size: 11px;
+      }
+      .mate-news[hidden] {
+        display: none;
+      }
+      .layout-btn:disabled {
+        opacity: 0.6;
+      }
+      .layout-btn[aria-pressed="true"] {
+        color: #ffc4d6;
+        border-color: #ff8cb2;
+        background: rgba(255, 110, 160, 0.16);
+      }
+      .layout-btn[hidden] {
+        display: none;
+      }
+      .held {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 6px;
+        margin: 0 0 10px;
+        font-size: 11.5px;
+      }
+      .held[hidden] {
+        display: none;
+      }
+      .held-label {
+        color: var(--muted);
+      }
+      .held-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 1px 7px 1px 5px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--glow) 14%, transparent);
+        border: 1px solid color-mix(in srgb, var(--glow) 45%, transparent);
+      }
+      .held-chip::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--glow);
+        box-shadow: 0 0 5px var(--glow);
+      }
+      .cell-stats {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 2px 12px;
+        margin: 0;
+        font-size: 12px;
+      }
+      .cell-stats dt {
+        color: var(--muted);
+      }
+      .cell-stats dd {
+        margin: 0;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      /* The place's name: a quiet link to what the place does. */
+      /* What grows here, green when the cell can live on it. */
+      .cell-stats .staple {
+        color: #ffd98a;
+      }
+      .cell-stats .staple[data-mine="true"] {
+        color: #9be08a;
+      }
+      .cell-stats .place-link {
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        color: inherit;
+        text-decoration: underline dotted var(--muted);
+        text-underline-offset: 3px;
+        cursor: help;
+      }
+      .cell-stats .place-link:hover {
+        color: var(--fg);
+        text-decoration-color: var(--fg);
+      }
+      .cell-genes {
+        top: 16px;
+        right: 16px;
+        width: 260px;
+        padding: 4px;
+      }
+      .cell-genes:not(.open) {
+        width: auto;
+      }
+      .genes-body {
+        padding: 6px 8px 6px;
+      }
+      .genes-toggle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 6px 8px;
+        background: transparent;
+        border: 0;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      .genes-toggle:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--fg);
+      }
+      .genes-toggle span {
+        flex: 1;
+        text-align: left;
+      }
+      .genes-toggle kbd {
+        text-transform: none;
+        letter-spacing: 0;
+      }
+      .genes-toggle .chevron {
+        width: 6px;
+        height: 6px;
+        border-right: 1.5px solid currentColor;
+        border-bottom: 1.5px solid currentColor;
+        transform: translateY(-2px) rotate(45deg);
+        transition: transform 0.15s ease;
+      }
+      .cell-genes.open .genes-toggle .chevron {
+        transform: translateY(1px) rotate(-135deg);
+      }
+      .gene-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 2px 8px;
+        margin-bottom: 7px;
+        font-size: 12px;
+      }
+      .gene-value {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .gene-bar {
+        grid-column: 1 / -1;
+        height: 4px;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .gene-bar div {
+        height: 100%;
+        border-radius: 2px;
+        background: var(--accent);
+      }
+      .spark {
+        grid-column: 1 / -1;
+        width: 100%;
+        height: 22px;
+        display: block;
+      }
+      .cell-genes .hint.intro {
+        margin: -4px 0 10px;
+      }
+      .cell-genes .hint {
+        margin: 4px 0 0;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      /* Out of the way, in the corner over the climb's bar. */
+      .cell-controls {
+        right: 12px;
+        bottom: 30px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 6px;
+        font-size: 12px;
+      }
+      /* Start over, armed by a first press: a second press within a moment confirms. */
+      .cell-controls button.armed {
+        background: var(--bad);
+        color: var(--accent-fg);
+        border-color: transparent;
+      }
+      .cell-controls button {
+        white-space: nowrap;
+      }
+      /* Quiet until it is wanted: the pool is what to look at. */
+      .cell-controls {
+        opacity: 0.72;
+        transition: opacity 0.2s;
+      }
+      .cell-controls:hover,
+      .cell-controls:focus-within {
+        opacity: 1;
+      }
+      .cell-controls .speed {
+        min-width: 52px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+      }
+      .abilities {
+        position: fixed;
+        left: 50%;
+        bottom: 78px;
+        transform: translateX(-50%);
+        display: flex;
+        flex-wrap: wrap-reverse;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        width: max-content;
+        max-width: calc(100vw - 32px);
+      }
+      .ability {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--panel);
+        backdrop-filter: blur(6px);
+        user-select: none;
+        touch-action: none;
+      }
+      .ability[hidden] {
+        display: none;
+      }
+      .ability.sprint[aria-pressed="true"] {
+        background: rgba(255, 224, 138, 0.2);
+        border-color: var(--gold);
+        color: var(--fg);
+      }
+      /* Each ability in the colour it has in the pool: darts cyan, toxin violet, the jet amber. */
+      .ability {
+        --ability: var(--gold);
+      }
+      .ability.dart {
+        --ability: #7fdcff;
+      }
+      .ability.toxin {
+        --ability: #c98cff;
+      }
+      .ability.jet {
+        --ability: #ffb35c;
+      }
+      .ability.lunge {
+        --ability: #ff8d85;
+      }
+      .ability.grab {
+        --ability: #ffc4b0;
+      }
+      /* A reload ring round the ability's icon, filling as it recharges. */
+      .ability-ring {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        color: var(--ability);
+        background: conic-gradient(var(--ability) calc(var(--ready, 1) * 360deg), rgba(255, 255, 255, 0.14) 0);
+      }
+      .ability-ring::before {
+        content: "";
+        position: absolute;
+        inset: 2px;
+        border-radius: 50%;
+        background: #102124;
+      }
+      .ability-ring svg {
+        position: relative;
+        width: 12px;
+        height: 12px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .ability.ready .ability-ring {
+        box-shadow: 0 0 6px var(--ability);
+      }
+      .ability.sprint .ability-ring {
+        background: rgba(255, 255, 255, 0.14);
+      }
+      .ability.sprint[aria-pressed="true"] .ability-ring {
+        background: var(--ability);
+        box-shadow: 0 0 6px var(--ability);
+      }
+      .ability-note.ok {
+        color: var(--good);
+      }
+      .ability-note {
+        position: absolute;
+        left: 50%;
+        bottom: calc(100% + 6px);
+        transform: translateX(-50%);
+        white-space: nowrap;
+        font-size: 12px;
+        color: var(--changed);
+        pointer-events: none;
+      }
+      .toasts {
+        position: fixed;
+        top: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+        pointer-events: none;
+        width: max-content;
+        max-width: calc(100vw - 32px);
+      }
+      /* Between the status and gene panels, so a toast or a banner never covers either. */
+      @media (min-width: 901px) {
+        .toasts {
+          max-width: min(480px, max(300px, calc(100vw - 660px)));
+        }
+      }
+      /* A step on the way to many cells: a banner in the lower third that rises in, holds, and fades,
+         clear of the toasts above and the abilities below. */
+      .milestone-banner {
+        position: fixed;
+        bottom: 150px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: grid;
+        justify-items: center;
+        gap: 6px;
+        width: max-content;
+        max-width: min(520px, calc(100vw - 48px));
+        padding: 18px 34px 20px;
+        text-align: center;
+        pointer-events: none;
+        background: radial-gradient(closest-side, rgba(10, 16, 13, 0.55), rgba(10, 16, 13, 0));
+        opacity: 0;
+      }
+      .milestone-banner[hidden] {
+        display: none;
+      }
+      /* Between the status and gene panels, as the toasts are. */
+      @media (min-width: 901px) {
+        .milestone-banner {
+          max-width: min(480px, max(300px, calc(100vw - 660px)));
+        }
+      }
+      .milestone-banner strong {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 34px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        color: var(--gold);
+        text-shadow: 0 0 18px rgba(255, 224, 138, 0.35);
+      }
+      .milestone-banner span {
+        font-size: 14px;
+        line-height: 1.45;
+        color: var(--fg);
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+      }
+      .milestone-banner.showing {
+        animation: milestone-in 6s ease forwards;
+      }
+      @keyframes milestone-in {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, 14px) scale(0.97);
+        }
+        10% {
+          opacity: 1;
+          transform: translate(-50%, 0) scale(1);
+        }
+        80% {
+          opacity: 1;
+          transform: translate(-50%, 0) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-50%, -6px) scale(1);
+        }
+      }
+      .toast {
+        background: var(--panel-solid);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 8px 16px;
+        box-sizing: border-box;
+        width: max-content;
+        max-width: min(560px, 100%);
+        margin: 0 auto;
+        text-align: center;
+        transition: opacity 0.5s ease;
+      }
+      .toast.leaving {
+        opacity: 0;
+      }
+
+      .goal {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+      }
+      .goal h3 {
+        margin-bottom: 6px !important;
+      }
+      .goal-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        margin-top: 4px;
+      }
+      /* The label keeps to one line; a long value wraps, right-aligned, beside it. */
+      .goal-row span:first-child {
+        flex: none;
+        white-space: nowrap;
+      }
+      .goal-row span:last-child {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+      .goal-bar {
+        position: relative;
+        height: 6px;
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.1);
+        margin: 3px 0 2px;
+      }
+      .goal-bar > div {
+        position: relative;
+        height: 100%;
+        width: 0;
+        border-radius: 3px;
+        background: rgba(255, 224, 138, 0.55);
+      }
+      .goal-bar > div.met {
+        background: var(--gold);
+      }
+      /* How far a row will fill on its own: a cell's body grows to its adult size as it eats. */
+      .goal-ghost {
+        position: absolute;
+        inset: 0 auto 0 0;
+        border-radius: 3px;
+        background: rgba(255, 224, 138, 0.2);
+      }
+      .goal-mark {
+        position: absolute;
+        top: -2px;
+        width: 2px;
+        height: 10px;
+        background: var(--fg);
+        border-radius: 1px;
+      }
+      .goal-hint {
+        margin: 6px 0 0;
+        font-size: 12px;
+        color: var(--gold);
+      }
+      .goal-hint[hidden] {
+        display: none;
+      }
+      .goal-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .goal-help {
+        flex: none;
+        width: 18px;
+        height: 18px;
+        padding: 0;
+        border-radius: 50%;
+        font-size: 11px;
+        line-height: 1;
+        color: var(--muted);
+      }
+      .goal-help:hover {
+        color: var(--fg);
+      }
+
+      /* Milestone */
+      .goal-go {
+        width: 100%;
+        margin-top: 6px;
+        border-color: rgba(255, 224, 138, 0.5);
+        color: var(--gold);
+        font-weight: 600;
+      }
+      .goal-go[hidden] {
+        display: none;
+      }
+      #landfall {
+        z-index: 40;
+      }
+      #milestone {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: rgba(5, 10, 8, 0.6);
+        padding: 16px;
+      }
+      #milestone[hidden] {
+        display: none;
+      }
+      .milestone {
+        background: var(--panel-solid);
+        border: 1px solid rgba(255, 224, 138, 0.4);
+        border-radius: 12px;
+        padding: 20px 22px 16px;
+        max-width: 520px;
+      }
+      .milestone h2 {
+        margin: 0 0 6px;
+        font-size: 20px;
+        color: var(--gold);
+      }
+      .milestone p {
+        margin: 0 0 10px;
+        color: var(--fg);
+      }
+      .milestone .muted {
+        color: var(--muted);
+      }
+      .milestone .actions {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-top: 14px;
+      }
+
+
+      /* Touch screens have no keyboard: hide key hints on buttons. */
+      @media (hover: none) {
+        .ability kbd {
+          display: none;
+        }
+      }
+      @media (max-width: 900px) {
+        .cell-genes {
+          display: none;
+        }
+      }
+      @media (max-width: 640px) {
+        #minimap {
+          width: 160px;
+          height: 80px;
+        }
+        #hud {
+          bottom: 120px;
+          max-width: calc(100vw - 56px);
+        }
+        /* A compact status panel, so the player's cell stays in view on a phone. */
+        .cell-status {
+          top: 12px;
+          left: 12px;
+          width: calc(100vw - 48px);
+          padding: 8px 10px;
+        }
+        .cell-place,
+        .cell-stats,
+        .goal-hint {
+          display: none;
+        }
+        .goal {
+          margin-top: 6px;
+          padding-top: 6px;
+        }
+        .toasts {
+          top: auto;
+          bottom: 160px;
+        }
+        .abilities {
+          bottom: 112px;
+        }
+        .cell-controls {
+          flex-wrap: wrap;
+          justify-content: center;
+          width: calc(100vw - 48px);
+        }
+      }
+    </style>
+  </head>
+  <body data-mode="planet">
+    <canvas id="deep" aria-hidden="true"></canvas>
+    <canvas id="under" aria-hidden="true"></canvas>
+    <canvas id="planet" aria-label="Planet view"></canvas>
+    <canvas id="world" aria-label="World view"></canvas>
+    <div class="panel planet-ui" id="intro">
+      <div class="intro-head">
+        <h1>Evolve</h1>
+        <button type="button" id="planet-sound"><span id="planet-sound-label">Sound on</span> <kbd>M</kbd></button>
+      </div>
+      <p>A procedural planet from a seed, where life evolves by mutation and natural selection.</p>
+      <div id="site">
+        <p id="site-text"></p>
+        <div id="site-options"></div>
+        <div id="way-options" role="radiogroup" aria-label="How your first cell lives"></div>
+        <button type="button" id="begin" class="primary">Begin life</button>
+      </div>
+      <form id="seed-form">
+        <input id="seed" name="seed" aria-label="World seed" autocomplete="off" spellcheck="false" />
+        <button type="submit">Generate</button>
+        <button type="button" id="random-seed">Random</button>
+      </form>
+      <button type="button" id="to-title">Main menu</button>
+    </div>
+    <div class="panel planet-ui" id="hud"></div>
+    <div class="panel planet-ui" id="space-bar"></div>
+    <div class="panel planet-ui" id="space-card" hidden></div>
+    <div id="space-hud" hidden></div>
+    <div class="panel planet-ui" id="minimap-panel"><canvas id="minimap" aria-label="Planet minimap"></canvas></div>
+    <div id="cell-hud"></div>
+    <div id="creator" hidden></div>
+    <div id="landfall" hidden></div>
+    <div id="ship-editor" hidden></div>
+    <div id="contact" hidden></div>
+    <div id="milestone" hidden></div>
+    <div id="title" hidden></div>
+    <div id="opening-intro" hidden></div>
+    <div id="fade"></div>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

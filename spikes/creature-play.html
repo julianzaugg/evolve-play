@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Evolve - play a creature</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #a9c4cf; color: #f6f5ee; font: 15px/1.35 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
+      canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+      canvas:active { cursor: grabbing; }
+      #suitor { position: fixed; left: 50%; bottom: 112px; transform: translateX(-50%); padding: 7px 12px; display: flex; gap: 6px; align-items: center; font-size: 14px; font-weight: 600; white-space: nowrap; background: rgba(20, 48, 52, 0.92); border-radius: 14px; }
+      #suitor[hidden] { display: none; }
+      #news { position: fixed; left: 50%; top: 20px; transform: translateX(-50%); text-align: center; font-size: 26px; font-weight: 750; color: #fff4d8; text-shadow: 0 2px 0 rgba(10, 34, 36, 0.7), 0 2px 14px rgba(8, 30, 30, 0.8); opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+      #news small { display: block; margin-top: 2px; font-size: 15px; font-weight: 600; }
+      #top { position: fixed; right: 14px; top: 14px; display: flex; gap: 7px; }
+      #top button { width: 40px; height: 40px; padding: 9px; border: 1.5px solid rgba(255, 244, 216, 0.16); border-radius: 13px; color: #fff4d8; background: rgba(20, 48, 52, 0.9); box-shadow: 0 3px 0 rgba(8, 24, 26, 0.45); cursor: pointer; }
+      #top button:hover { background: #2c6a62; }
+      #top svg { display: block; width: 100%; height: 100%; }
+      #settle { position: fixed; left: 50%; top: 82px; transform: translateX(-50%); padding: 11px 24px; border: 0; border-radius: 16px; background: #ffd25e; color: #3d2f08; font-family: inherit; font-size: 18px; font-weight: 750; line-height: 1.2; cursor: pointer; box-shadow: 0 4px 0 #a87a1c; }
+      #settle[hidden] { display: none; }
+      #settle small { display: block; font-size: 12px; font-weight: 600; }
+      #cover button, #cover a { font: inherit; color: inherit; background: rgba(255, 255, 255, 0.12); border: 0; border-radius: 9px; padding: 6px 12px; cursor: pointer; text-decoration: none; }
+      #cover button:hover, #cover a:hover { background: rgba(255, 255, 255, 0.24); }
+      #fade { position: fixed; inset: 0; background: #10160f; opacity: 0; pointer-events: none; }
+      #cover { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: rgba(18, 26, 22, 0.82); text-align: center; transition: opacity 0.6s; }
+      #cover h2 { margin: 0; font-size: 30px; } #cover p { margin: 0; max-width: 460px; color: #d5dbd0; } #cover .row { display: flex; gap: 8px; } #cover [hidden] { display: none; }
+      #cover.gone { opacity: 0; pointer-events: none; }
+      #cover button:disabled { opacity: 0.6; cursor: default; }
+      #cover button.main { background: #f0c454; color: #2a2410; font-weight: 650; padding: 9px 22px; }
+      #fps { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); font: 12px ui-monospace, monospace; opacity: 0.75; text-shadow: 0 1px 3px #000; white-space: pre; }
+    </style>
+    <link rel="stylesheet" href="../src/ui/creature-editor/creature-editor.css" />
+    <link rel="stylesheet" href="../src/ui/brood-screen.css" />
+    <link rel="stylesheet" href="../src/ui/creature/creature-hud.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <div id="hud"></div>
+    <div id="news" role="status"></div>
+    <div id="suitor" hidden></div>
+    <button id="settle" type="button" hidden>Settle as a tribe<small>Your kind has the hands and the wits for it</small></button>
+    <div id="top"><button id="mute" type="button" aria-label="Sound"></button><button id="pause" type="button" aria-label="Pause"></button></div>
+    <div id="fade"></div>
+    <div id="fps" hidden></div>
+    <div id="brood" hidden></div>
+    <div id="cover">
+      <h2 id="title">A nest somewhere green</h2>
+      <p id="text">Waiting for an egg to hatch...</p>
+      <div class="row"><button id="begin" class="main" type="button" hidden>Hatch</button><button id="other" type="button" hidden>Play a meat eater</button><button id="again" type="button" hidden>Another world</button><a id="back" href="../" hidden>Back to the game</a></div>
+    </div>
+    <script type="module" src="./creature-play.js"></script>
+  </body>
+</html>

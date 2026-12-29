@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Evolve: more to try</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f5f1;
+        --fg: #1d201b;
+        --muted: #687064;
+        --card: #ffffff;
+        --border: #d9dcd3;
+        --accent: #2f6f3d;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #111411;
+          --fg: #e3e6df;
+          --muted: #8e968a;
+          --card: #181c18;
+          --border: #2a302a;
+          --accent: #7fd08d;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 32px 16px;
+        background: var(--bg);
+        color: var(--fg);
+        font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 22px;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 15px;
+        margin: 24px 0 10px;
+      }
+      p {
+        color: var(--muted);
+        margin: 0 0 20px;
+      }
+      a.card {
+        display: block;
+        padding: 14px 16px;
+        margin-bottom: 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--card);
+        color: inherit;
+        text-decoration: none;
+      }
+      a.card:hover {
+        border-color: var(--accent);
+      }
+      a.card strong {
+        color: var(--accent);
+      }
+      a.card span {
+        display: block;
+        color: var(--muted);
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Evolve: more to try</h1>
+      <p>Every part of the game that can be tried on its own. The game's main page links here.</p>
+      <h2>Play a stage</h2>
+      <a class="card" href="./space-play.html"
+        ><strong>Fly a ship: the Space stage</strong><span>The real game started from ready-made scenes: terraform a dead world, finish a food web, attack a city, defend a colony. Climate sliders, faster time, a readout. Debug hook window.__spacePlay.</span></a
+      >
+      <a class="card" href="./ship-editor.html"
+        ><strong>Build a ship: the ship editor</strong><span>The yard on its own: drag hulls, wings, engines and weapons on, pull them into shape, paint, and fly the result on the spot. <code>?ship=warden</code>, <code>?chance=7</code>, or a copied link. Debug hook window.__shipEditor.</span></a
+      >
+      <a class="card" href="./creature-moves.html?of=stage"
+        ><strong>The Creature stage's creatures</strong><span>The 24 designs its wild lines begin as, drawn with the parts made in code: watch them stand, walk, run and hold things. Press one to look round it.</span></a
+      >
+      <a class="card" href="./landfall.html"><strong>Out of the water</strong><span>The way from the Cell stage to the Creature stage: a line's body in the creature editor, with only legs to add, then live as it.</span></a>
+      <a class="card" href="./creature-play.html?try=brood"
+        ><strong>A new body for your kind: the editor at a mating</strong><span>Begin with a clutch just laid: shape the body your whole species will have, choose which young to go on as, press Hatch, and see all your kin with it.</span></a
+      >
+      <a class="card" href="./creature-play.html?try=grab"
+        ><strong>Take hold: carcasses and creatures</strong><span>Begin grown, with a carcass, a small creature and a big one beside you: V takes hold and lets go, Space bites, walk to carry or drag.</span></a
+      >
+      <a class="card" href="./creature-play.html?try=tools"
+        ><strong>Hands and sticks: the last steps before a tribe</strong><span>Begin grown, of a line that has evolved hands: pick up a stick (V), knock fruit out of a tree (T), crack bones or throw a stone. Tab shows how your kind is changing.</span></a
+      >
+      <a class="card" href="./creature-play.html"
+        ><strong>Play a creature</strong><span>Hatch in a nest and live: eat, run, bite, call, breed, die and go on as your kin, among real bodies, with sounds and signs. <code>?seed=b&amp;fps=1</code>. Debug hook window.__play.</span></a
+      >
+      <a class="card" href="./tribal-acting.html"
+        ><strong>Feelings and work, acted out</strong><span>Joy, fear, grief, anger, felling, building, dancing and the rest, by the six peoples that can lead a tribe, from as far off as it is played. <code>?sheet=feelings</code>, <code>work</code> or <code>fire</code> shows many at once. Debug hook window.__acting.</span></a
+      >
+      <a class="card" href="./building-editor.html"
+        ><strong>Building editor</strong><span>Nine kinds of building through six ages, for any body, and the town they make: press the houses at the top and step through the ages. What you design sets the style of the rest, and the Space stage's cities are built of it. <code>?body=crawler</code> (or low, giant, small, or any word), <code>&amp;kind=temple</code>, <code>&amp;age=steam</code>, <code>&amp;reached=forge</code>, <code>&amp;place=sea</code> for the sea floor (or press Undersea at the top), <code>&amp;fresh=1</code>. Debug hook window.__building.</span></a
+      >
+      <a class="card" href="./vehicle-editor.html"
+        ><strong>Vehicle editors: land, sea, undersea and air</strong><span>Build carts, ships, submersibles and flyers out of parts that decide what they can do, choose what your people know, and drive, sail, dive or fly the result. <code>?kind=sea</code> (or land, deep, air), <code>&amp;breath=air</code> for a people that must take air down (they breathe water otherwise), <code>&amp;era=early</code> (middle, steam, engines, late), <code>&amp;ready=longship</code>, <code>&amp;chance=7</code>, <code>&amp;body=giant</code>. Debug hook window.__vehicle.</span></a
+      >
+      <a class="card" href="../"><strong>The game</strong><span>From the planet and its first cells.</span></a>
+      <h2>Editors and galleries</h2>
+      <a class="card" href="./creature-editor.html"
+        ><strong>Creature editor</strong><span>Milestone 4: the Spore-style editor on preset bodies, with the 128 parts made in code on its palette (<code>?scenario=</code> blank, an invented creature, or <code>reach</code>). Drag part tiles onto the creature, click a part to tune it, read the stat bars; debug hook window.__creatureEditor.</span></a
+      >
+      <a class="card" href="./creature-moves.html"
+        ><strong>Random creatures, walking and holding things</strong><span>Bodies of every build, new ones at a press: they walk, run, and pick up, carry and use a fruit, a spear and a carcass with their hands, tentacles or mouths.</span></a
+      >
+      <a class="card" href="./clay-parts.html"
+        ><strong>Creature parts made in code</strong><span>All 128 parts of the catalogue, to judge: mouths, feet, hands, eyes, ears, horns, shells, tails, fins, wings, tentacles, legs and arms, drawn by code as the ship's parts were, not in Blender. In white clay by family, with dials, on six walking bodies, and beside what the game draws now.</span></a
+      >
+      <a class="card" href="./planet-sphere.html"
+        ><strong>Spherical planet</strong><span>The seeded world on a true sphere, as in Spore: one continuous zoom from orbit to the ground, quadtree terrain built by workers, water, sky, drifting clouds with shadows, a day cycle. <code>?seed=alpha&amp;view=orbit|continent|coast|ground</code>. Debug hook window.__planet.</span></a
+      >
+    </main>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+/* The game's dark theme and its plain controls, shared by every page that shows the game's UI. */
+:root {
+  color-scheme: dark;
+  --bg: #101511;
+  --fg: #e6e9e3;
+  --muted: #a2aa9e;
+  --panel: rgba(12, 16, 13, 0.74);
+  --panel-solid: #161c17;
+  --border: rgba(255, 255, 255, 0.12);
+  --accent: #7fd08d;
+  --accent-fg: #0d140f;
+  --good: #7fd08d;
+  --bad: #ff9a8a;
+  --changed: #ffd27a;
+  --gold: #ffe08a;
+}
+button {
+  font: inherit;
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+button:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+button.primary,
+button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: transparent;
+}
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+}

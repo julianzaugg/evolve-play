@@ -1,0 +1,240 @@
+/* The game menu (Escape), its help pages and saves: centred modal panels. */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(5, 10, 8, 0.62);
+  backdrop-filter: blur(3px);
+}
+.modal[hidden] {
+  display: none;
+}
+.modal-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(880px, 100%);
+  max-height: min(720px, calc(100vh - 48px));
+  background: var(--panel-solid);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+/* Wide panels keep one height, so switching tabs or pages does not make them jump. */
+.modal-panel:not(.narrow) {
+  height: min(720px, calc(100vh - 48px));
+}
+.modal-panel.narrow {
+  width: min(340px, 100%);
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-head h2 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--gold);
+}
+.modal-head .spacer {
+  flex: 1;
+}
+.modal-body {
+  overflow: auto;
+  padding: 14px 18px 18px;
+}
+
+/* The menu's own buttons */
+.menu-list {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px 18px;
+}
+.menu-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 14px;
+  font-size: 14px;
+  text-align: left;
+}
+.menu-list button[disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+.menu-list hr {
+  width: 100%;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+/* Help: topics on the left, the page on the right */
+.help {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  min-height: 0;
+  flex: 1;
+}
+.help-topics {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 12px 8px;
+  border-right: 1px solid var(--border);
+  overflow: auto;
+}
+.help-topics button {
+  background: none;
+  border-color: transparent;
+  text-align: left;
+  color: var(--muted);
+}
+.help-topics button[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--fg);
+}
+.help-page {
+  overflow: auto;
+  padding: 14px 20px 20px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.help-page h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.help-page h4 {
+  margin: 14px 0 4px;
+  font-size: 13px;
+  color: var(--gold);
+}
+.help-page p {
+  margin: 0 0 6px;
+}
+.help-list {
+  margin: 0 0 8px;
+  padding-left: 18px;
+}
+.help-list li {
+  margin: 3px 0;
+}
+.help-keys {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 14px;
+  margin: 0;
+}
+.help-keys dt {
+  color: var(--fg);
+  white-space: nowrap;
+}
+.help-keys dd {
+  margin: 0;
+  color: var(--muted);
+}
+.help-keys kbd + kbd {
+  margin-left: 2px;
+}
+.glossary {
+  display: grid;
+  grid-template-columns: minmax(150px, max-content) 1fr;
+  gap: 5px 14px;
+  margin: 0;
+}
+.glossary dt {
+  color: var(--fg);
+}
+.glossary dd {
+  margin: 0;
+  color: var(--muted);
+}
+.glossary .gene-value {
+  margin-left: 8px;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.glossary-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Saves: cards with a thumbnail */
+.saves {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+}
+.save-slot {
+  display: grid;
+  align-content: start;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.save-slot.armed {
+  outline: 2px solid var(--gold);
+}
+.save-card {
+  display: grid;
+  gap: 0;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.save-card img,
+.save-card .save-blank {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: #0c120e;
+}
+.save-card .save-blank {
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  color: var(--muted);
+}
+.save-card .save-text {
+  display: grid;
+  gap: 1px;
+  padding: 7px 10px 9px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.save-card .save-text b {
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+}
+.save-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 10px 8px;
+}
+.save-actions button {
+  padding: 2px 8px;
+  font-size: 11px;
+}
+.saves-empty {
+  color: var(--muted);
+}
+.menu-status {
+  min-height: 1.2em;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}

@@ -1,0 +1,490 @@
+/* The ship's dashboard in the Space stage (space-hud.js). */
+#space-hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+#space-hud[hidden],
+#space-hud [hidden] {
+  display: none !important;
+}
+#space-hud .panel {
+  position: static;
+  pointer-events: auto;
+}
+body[data-mode="cell"] #space-hud {
+  display: none;
+}
+/* With a ship in hand its dashboard takes the place of the planet's own panels. */
+body[data-ship="1"] #intro,
+body[data-ship="1"] #hud,
+body[data-ship="1"] #minimap-panel {
+  display: none;
+}
+body[data-ship="1"][data-space="planet"] #planet,
+body[data-ship="1"][data-space="away"] #planet {
+  cursor: crosshair;
+}
+.sh-bar {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sh-bar h2 {
+  font-size: 15px;
+  margin: 0;
+}
+.sh-bar p {
+  margin: 0;
+}
+.sh-world header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.sh-sub {
+  font-size: 12px;
+  color: #e3866b;
+}
+.sh-sub[data-level="1"] {
+  color: #e3b98f;
+}
+.sh-sub[data-level="2"] {
+  color: #d8e38f;
+}
+.sh-sub[data-level="3"] {
+  color: #8fe39b;
+}
+.sh-cols {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sh-map {
+  border-radius: 6px;
+  cursor: pointer;
+}
+.sh-life {
+  width: 178px;
+}
+.sh-facts {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  min-height: 34px;
+}
+.sh-role {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  column-gap: 6px;
+  align-items: center;
+  margin-top: 3px;
+  opacity: 0.72;
+}
+.sh-role.holds {
+  opacity: 1;
+}
+.sh-role small {
+  grid-column: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sh-bar small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.sh-label {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.sh-role.holds .sh-label {
+  color: var(--good);
+}
+.sh-track {
+  position: relative;
+  display: block;
+  height: 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.13);
+  overflow: hidden;
+}
+.sh-track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: 4px;
+  background: #8b9a86;
+  transition: width 0.15s linear;
+}
+.sh-role.holds .sh-track i {
+  background: var(--good);
+}
+.sh-track b {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: rgba(255, 255, 255, 0.75);
+}
+.sh-tools {
+  max-width: 560px;
+}
+.sh-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.sh-groups fieldset {
+  display: flex;
+  gap: 4px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.sh-groups legend {
+  font-size: 11px;
+  color: var(--muted);
+  padding: 0 0 3px;
+}
+.sh-tool {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.sh-tool svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sh-tool kbd {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font: 600 9px/1 ui-monospace, Menlo, monospace;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.sh-tool.sh-lacks {
+  border-style: dashed;
+  background: transparent;
+}
+.sh-tool.sh-lacks > * {
+  opacity: 0.32;
+}
+.sh-tool[aria-pressed="true"].sh-lacks > * {
+  opacity: 0.75;
+}
+.sh-tool[aria-pressed="true"] {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #1d1a0e;
+}
+.sh-tool[aria-pressed="true"] kbd {
+  color: #5d5324;
+}
+.sh-hint {
+  font-size: 12px;
+  color: var(--muted);
+  min-height: 18px;
+  padding-top: 7px;
+}
+.sh-hint.bad {
+  color: var(--bad);
+}
+.sh-hold {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  min-height: 25px;
+}
+.sh-yard {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--gold);
+}
+.sh-chip {
+  padding: 2px 7px;
+  font-size: 12px;
+  border-left: 3px solid #7fd08d;
+}
+.sh-chip.sh-grazer {
+  border-left-color: #ffe08a;
+}
+.sh-chip.sh-hunter {
+  border-left-color: #ff8d78;
+}
+.sh-chip b {
+  margin-left: 6px;
+  color: var(--muted);
+}
+.sh-chip[aria-pressed="true"] {
+  color: var(--fg);
+  background: rgba(255, 224, 138, 0.2);
+  outline: 1px solid var(--gold);
+}
+.sh-ship {
+  width: 176px;
+  /* In its corner whether or not the other two are there. */
+  margin-left: auto;
+}
+.sh-design {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 8px;
+}
+.sh-design strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sh-design span {
+  font-size: 12px;
+  color: var(--gold);
+}
+.sh-meter {
+  display: grid;
+  grid-template-columns: 44px 1fr 28px;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.sh-meter small {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sh-hull i {
+  background: #7fd08d;
+}
+.sh-energy i {
+  background: #6fc4ff;
+}
+.sh-where {
+  font-size: 12px;
+  color: var(--muted);
+  padding-top: 7px;
+}
+.sh-foot {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.sh-menu {
+  flex: 1;
+  padding-left: 4px;
+  padding-right: 4px;
+  white-space: nowrap;
+}
+.sh-sound {
+  flex: none;
+  width: 34px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.sh-sound svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sh-sound[data-off="true"] {
+  color: var(--bad);
+  border-color: var(--bad);
+}
+/* The ship's own messages, within the column on the left. */
+.sh-toasts {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+}
+#space-hud .sh-toasts p {
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: 7px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  transition: opacity 0.5s;
+}
+.sh-toasts p.good {
+  color: var(--good);
+}
+.sh-toasts p.bad {
+  color: var(--bad);
+}
+.sh-toasts p.gone {
+  opacity: 0;
+}
+#space-hud .sh-prompt {
+  position: absolute;
+  right: 14px;
+  top: 16px;
+  max-width: 260px;
+}
+.sh-prompt p {
+  margin: 0 0 8px;
+}
+#space-hud .sh-oath {
+  max-width: 300px;
+  border-color: var(--gold);
+  background: var(--panel-solid);
+}
+/* Away from the ground a card stands in that corner. */
+body:is([data-space="system"], [data-space="galaxy"]) #space-hud .sh-oath {
+  top: 112px;
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.sh-prompt .sh-warns {
+  color: var(--muted);
+  font-size: 12px;
+}
+.sh-choice {
+  display: flex;
+  gap: 8px;
+}
+.sh-prompt .sh-breaks {
+  color: var(--bad);
+}
+@media (max-width: 1180px) {
+  .sh-bar {
+    flex-wrap: wrap;
+  }
+  .sh-map {
+    display: none;
+  }
+  .sh-tools {
+    order: 3;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+  }
+}
+/* What the player has promised, news of others and the ship's messages, down the left side (space-side.js). */
+.sh-side {
+  position: absolute;
+  top: 16px;
+  left: 14px;
+  width: min(330px, calc(50vw - 160px));
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.sh-promises {
+  display: grid;
+  gap: 6px;
+  width: 272px;
+  max-width: 100%;
+}
+.sh-news:empty,
+.sh-toasts:empty,
+.sh-promises:empty {
+  display: none;
+}
+.sh-promise {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 7px 10px;
+  border-left: 3px solid var(--gold);
+  background: var(--panel);
+  font-size: 12.5px;
+  text-align: left;
+  pointer-events: auto;
+}
+.sh-promise b {
+  font-variant-numeric: tabular-nums;
+}
+.sh-promise b.soon {
+  color: var(--bad);
+}
+.sh-promise small {
+  grid-column: 2 / -1;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.sh-newsbook {
+  padding: 3px 11px;
+  border-radius: 99px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 12px;
+  pointer-events: auto;
+}
+.sh-newsbook[aria-expanded="true"] {
+  color: inherit;
+}
+#space-hud .sh-news {
+  margin: 0;
+  max-width: 272px;
+  padding-left: 9px;
+  border-left: 2px solid var(--muted);
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, 0.8);
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+#space-hud .sh-news.on {
+  opacity: 1;
+}
+#space-hud .sh-news[data-weight="3"] {
+  border-color: var(--bad);
+}
+.sh-newslist {
+  width: 272px;
+  max-width: 100%;
+  max-height: 38vh;
+  margin: 0;
+  padding: 9px 12px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 12.5px;
+}
+.sh-newslist li {
+  padding: 5px 0 5px 9px;
+  border-left: 2px solid transparent;
+}
+.sh-newslist li[data-weight="3"] {
+  border-color: var(--bad);
+}
+.sh-newslist small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+/* Below the scale bar, and the call beneath it, where they would meet. */
+@media (max-width: 1010px) {
+  .sh-side {
+    top: 104px;
+    width: 240px;
+  }
+}

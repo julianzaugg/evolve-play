@@ -1,0 +1,24 @@
+/* One language for the screens of the stages, from the creature to the city: small slabs of dark river clay with cream
+   marks, out of the picture's way (docs/design/town-and-city.md, "The screen"). A stage changes what is on the slabs and
+   never what they are made of. */
+:root {
+  --hud-clay: rgba(20, 48, 52, 0.9);
+  --hud-clay-solid: rgba(20, 48, 52, 0.97);
+  --hud-raised: #24565b;
+  --hud-well: rgba(4, 18, 20, 0.62);
+  --hud-rim: rgba(255, 244, 216, 0.16);
+  --hud-rim-lit: rgba(255, 244, 216, 0.5);
+  --hud-shade: 0 3px 0 rgba(8, 24, 26, 0.45);
+  --hud-cream: #fff4d8;
+  --hud-quiet: #b9cfc4;
+  --hud-dark: #17363b;
+  --hud-sun: #ffd25e;
+  --hud-on-sun: #46340a;
+  --hud-good: #a5e0ad;
+  --hud-got: #3f7d5d;
+  --hud-warn: #ffc27a;
+  --hud-bad: #ff4a36;
+  --hud-bad-text: #ff9c8a;
+  --hud-learn: #c6b1f5;
+  --hud-font: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
+}

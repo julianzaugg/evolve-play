@@ -1,0 +1,143 @@
+@import url("../hud-tokens.css");
+/* The Creature stage's screen: small panels of dark river clay with cream marks, out of the picture's way. */
+.chud {
+  --clay: var(--hud-clay);
+  --clay-2: var(--hud-raised);
+  --rim: var(--hud-rim);
+  --cream: var(--hud-cream);
+  --quiet: var(--hud-quiet);
+  --sun: var(--hud-sun);
+  --life: #ff5f52;
+  --food: #b6dc4d;
+  --wind: #6fd0f0;
+  --grow: #f3b562;
+  --bad: var(--hud-bad);
+  --cut: var(--hud-dark);
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  color: var(--cream);
+  font: 600 14px/1.3 var(--hud-font);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.chud svg { display: block; width: 100%; height: 100%; }
+.chud [hidden] { display: none !important; }
+.chud .slab { background: var(--clay); border: 1.5px solid var(--rim); border-radius: 16px; box-shadow: 0 3px 0 rgba(8, 24, 26, 0.45); }
+
+/* What to do now */
+.chud-task { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 11px; padding: 8px 18px 8px 9px; max-width: min(560px, calc(100vw - 420px)); transition: opacity 0.25s; }
+.chud-task .sign { flex: none; width: 38px; height: 38px; padding: 8px; border-radius: 12px; background: var(--clay-2); color: var(--cream); }
+.chud-task b { display: block; font-size: 16px; font-weight: 750; }
+.chud-task small { display: block; font-size: 13px; font-weight: 550; color: var(--quiet); }
+.chud-task.warn .sign { background: #b07414; }
+.chud-task.bad .sign { background: var(--bad); animation: chud-beat 0.5s infinite alternate; }
+@keyframes chud-beat { to { transform: scale(1.1); } }
+
+/* Its kind, and the steps it climbs */
+.chud-kind { position: absolute; left: 14px; top: 14px; padding: 8px 10px 9px; pointer-events: auto; cursor: pointer; text-align: left; color: inherit; font: inherit; }
+.chud-kind:hover, .chud-kind:focus-visible { border-color: rgba(255, 244, 216, 0.5); outline: none; }
+.chud-kind .head { display: flex; justify-content: space-between; gap: 14px; font-size: 13px; }
+.chud-kind .head span { color: var(--quiet); font-weight: 550; }
+.chud-steps { display: flex; gap: 4px; margin-top: 7px; }
+.chud-steps i { width: 26px; height: 26px; padding: 5px; border-radius: 9px; background: rgba(255, 255, 255, 0.07); color: rgba(255, 244, 216, 0.32); }
+.chud-steps i.got { background: #3f7d5d; color: var(--cream); }
+.chud-steps i.now { background: var(--sun); color: #46340a; --cut: var(--sun); }
+
+.chud-line { position: absolute; left: 14px; top: 92px; width: 324px; max-height: calc(100vh - 262px); overflow: auto; padding: 14px 16px; pointer-events: auto; background: rgba(20, 48, 52, 0.97); }
+.chud-line h2 { margin: 0 0 3px; font-size: 16px; }
+.chud-line p { margin: 0 0 8px; font-size: 13px; font-weight: 500; color: var(--quiet); }
+.chud-line ol { list-style: none; margin: 0 0 10px; padding: 0; }
+.chud-line li { display: grid; grid-template-columns: 26px 1fr; gap: 9px; align-items: start; padding: 5px 0; color: rgba(255, 244, 216, 0.6); font-size: 13px; }
+.chud-line li .sign { width: 26px; height: 26px; padding: 5px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); }
+.chud-line li b { display: block; color: inherit; font-size: 14px; }
+.chud-line li.got { color: var(--cream); padding: 2px 0; }
+.chud-line li.got div > span { display: none; }
+.chud-line li.got .sign { background: #3f7d5d; }
+.chud-line li.next { color: var(--cream); }
+.chud-line li.next .sign { background: var(--sun); color: #46340a; --cut: var(--sun); }
+.chud-line .need { display: flex; gap: 6px; font-weight: 550; color: #ffd9a0; }
+.chud-line .need::before { content: "○"; }
+.chud-line .need.met { color: #a5e0ad; }
+.chud-line .need.met::before { content: "●"; }
+.chud-line .deeds { display: flex; flex-wrap: wrap; gap: 5px; }
+.chud-line .deeds span { padding: 3px 8px; border-radius: 9px; background: rgba(255, 255, 255, 0.1); font-size: 12px; font-weight: 600; }
+
+/* Its body */
+.chud-body { position: absolute; left: 14px; bottom: 14px; width: 226px; padding: 10px 13px 11px 11px; }
+.chud-bar { display: grid; grid-template-columns: 20px 1fr; align-items: center; gap: 9px; }
+.chud-bar + .chud-bar { margin-top: 6px; }
+.chud-bar .sign { width: 20px; height: 20px; }
+.chud-bar .well { position: relative; height: 13px; border-radius: 7px; background: rgba(4, 18, 20, 0.62); overflow: hidden; }
+.chud-bar .well b { position: absolute; inset: 0 auto 0 0; border-radius: 7px; transition: width 0.18s; }
+.chud-bar .well u { position: absolute; inset: 0 auto 0 0; border-radius: 7px; background: rgba(255, 255, 255, 0.55); transition: width 0.7s 0.25s; }
+.chud-bar .well b::after { content: ""; position: absolute; inset: 2px 4px auto; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.34); }
+.chud-bar.health .sign { color: var(--life); } .chud-bar.health b { background: var(--life); }
+.chud-bar.food .sign { color: var(--food); } .chud-bar.food b { background: var(--food); }
+.chud-bar.food[data-sign="meat"] .sign { color: #ff9a62; } .chud-bar.food[data-sign="meat"] b { background: #ff9a62; }
+.chud-bar.breath .sign { color: var(--wind); } .chud-bar.breath b { background: var(--wind); }
+.chud-bar.growth .sign { color: var(--grow); } .chud-bar.growth b { background: var(--grow); }
+.chud-bar.low .well { animation: chud-low 0.55s infinite alternate; }
+@keyframes chud-low { to { background: rgba(255, 74, 54, 0.6); } }
+.chud-has { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1.5px solid var(--rim); font-size: 13px; }
+.chud-has .sign { width: 22px; height: 22px; color: var(--sun); }
+
+/* What it can do */
+.chud-acts { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 7px; }
+.chud-act { position: relative; width: 66px; padding: 8px 3px 6px; pointer-events: auto; cursor: pointer; color: var(--cream); font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1.15; text-align: center; transition: transform 0.1s, opacity 0.2s; touch-action: none; }
+.chud-act .sign { display: block; width: 27px; height: 27px; margin: 0 auto 4px; --cut: #17363b; }
+.chud-act kbd { position: absolute; right: -4px; top: -7px; min-width: 20px; padding: 1px 5px; border-radius: 7px; background: var(--cream); color: #17363b; font-family: inherit; font-size: 11px; font-weight: 750; line-height: 16px; }
+.chud-act:not(.can) { opacity: 0.5; }
+.chud-act.best { border-color: var(--sun); background: #2c6a62; box-shadow: 0 0 0 2.5px rgba(255, 210, 94, 0.55), 0 3px 0 rgba(8, 24, 26, 0.45); }
+.chud-act.best kbd { background: var(--sun); }
+.chud-act.down { transform: translateY(3px); }
+
+/* The land about it */
+.chud-map { position: absolute; right: 14px; bottom: 14px; width: 172px; height: 172px; border-radius: 50%; background: var(--clay); border: 5px solid rgba(20, 48, 52, 0.94); box-shadow: 0 0 0 1.5px var(--rim), 0 4px 0 rgba(8, 24, 26, 0.45); }
+.chud-map canvas { position: static; width: 100%; height: 100%; border-radius: 50%; cursor: default; }
+
+/* Marks over things */
+.chud-mark { position: absolute; left: 0; top: 0; display: none; text-align: center; font-size: 12px; text-shadow: 0 1px 3px rgba(5, 25, 25, 0.9); will-change: transform; }
+.chud-mark > div { transform: translate(-50%, -100%); }
+.chud-mark .pin { position: relative; width: 32px; height: 32px; margin: 0 auto; padding: 6px; border-radius: 50% 50% 50% 6px; rotate: -45deg; background: var(--clay); border: 2px solid var(--cream); color: var(--cream); }
+.chud-mark .pin svg { rotate: 45deg; }
+.chud-mark em { display: block; margin-top: 6px; font-style: normal; font-weight: 700; white-space: nowrap; }
+.chud-mark.meal .pin { background: #45741f; } .chud-mark.game .pin { background: #a8661b; } .chud-mark.mate .pin { background: #a83a63; --cut: #a83a63; } .chud-mark.mate.picked .pin { background: #e2447e; scale: 1.25; }
+.chud-mark.young .pin { background: #b98418; } .chud-mark.refuge .pin { background: #27774f; } .chud-mark.tool .pin { background: #6a5436; }
+
+/* What hunts it: whether it knows */
+.chud-mark.danger .pin { border-radius: 50%; rotate: none; width: 34px; height: 34px; border-color: transparent; }
+.chud-mark.danger .pin svg { rotate: none; position: relative; }
+.chud-mark.danger .ring { position: absolute; inset: -4px; border-radius: 50%; }
+.chud-mark.danger.unaware .pin { background: rgba(66, 72, 70, 0.86); color: #d9d6c9; }
+.chud-mark.danger.noticed .pin { background: #f0aa1e; color: #3d2703; --cut: #f0aa1e; }
+.chud-mark.danger.stalks .pin { background: #ef6a1f; color: #fff; --cut: #ef6a1f; }
+.chud-mark.danger.chases .pin { background: var(--bad); color: #fff; animation: chud-beat 0.28s infinite alternate; }
+.chud-mark.danger.chases .ring { border: 3px solid var(--bad); animation: chud-ring 0.7s infinite; }
+@keyframes chud-ring { from { transform: scale(0.9); opacity: 1; } to { transform: scale(1.9); opacity: 0; } }
+.chud-mark.danger .way { position: absolute; inset: -11px; display: none; }
+.chud-mark.danger.off .way { display: block; }
+.chud-mark.danger .way::after { content: ""; position: absolute; left: 50%; top: 0; border: 6px solid transparent; border-bottom: 9px solid currentColor; border-top: 0; transform: translateX(-50%); }
+.chud-mark.danger.noticed .way { color: #f0aa1e; } .chud-mark.danger.stalks .way { color: #ef6a1f; } .chud-mark.danger.chases .way { color: var(--bad); }
+
+/* What it eats, going down */
+.chud-meal { position: absolute; left: 0; top: 0; }
+.chud-meal > div { transform: translate(-50%, -100%); display: flex; align-items: center; gap: 8px; padding: 5px 11px 5px 6px; border-radius: 14px; white-space: nowrap; }
+.chud-meal .dial { position: relative; width: 38px; height: 38px; border-radius: 50%; background: conic-gradient(var(--tone) calc(var(--left) * 1turn), rgba(4, 18, 20, 0.7) 0); }
+.chud-meal .dial .sign { position: absolute; inset: 5px; padding: 5px; border-radius: 50%; background: #17363b; color: var(--tone); }
+.chud-meal small { display: block; color: var(--quiet); font-size: 12px; }
+
+.chud-edge { position: absolute; inset: 0; opacity: 0; transition: opacity 0.25s; }
+.chud-edge.hurt { background: radial-gradient(ellipse at center, transparent 56%, rgba(200, 24, 12, 0.6)); }
+.chud-edge.hunted { box-shadow: inset 0 0 90px 12px rgba(220, 40, 20, 0.55); }
+.chud-edge.hidden { box-shadow: inset 0 0 130px 40px rgba(14, 58, 30, 0.8); }
+
+@media (max-width: 1040px) {
+  .chud-act { width: 56px; } .chud-act .sign { width: 23px; height: 23px; } .chud-map { width: 132px; height: 132px; } .chud-body { width: 178px; } .chud-acts { gap: 5px; }
+}
+@media (max-width: 860px) {
+  .chud-task { top: 86px; max-width: calc(100vw - 28px); }
+  .chud-acts { left: 14px; right: 14px; bottom: 14px; transform: none; flex-wrap: wrap; justify-content: center; }
+  .chud-body { bottom: 88px; } .chud-map { bottom: 88px; width: 116px; height: 116px; }
+}
+@media (prefers-reduced-motion: reduce) { .chud * { animation: none !important; transition: none !important; } }

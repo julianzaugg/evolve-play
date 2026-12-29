@@ -1,0 +1,166 @@
+/* The vehicle editor: the yard's frame (creature-editor.css and ship-editor.css, which must come first) in the colours of
+   a works: dark green, iron and brass. */
+#vehicle-editor {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+.ve {
+  --ce-ink: #17241f;
+  --ce-panel: rgba(28, 44, 38, 0.93);
+  --ce-bar: linear-gradient(#46604f, #26382f 46%, #18251f);
+  --ce-line: rgba(200, 220, 190, 0.24);
+  --ce-lit: #e9b948;
+  background: #8fb0b8;
+}
+.ve .ce-palette {
+  border-right-color: rgba(201, 164, 84, 0.6);
+}
+.ve .ce-tab {
+  color: #dcc48a;
+}
+.ve .ce-name {
+  width: 170px;
+}
+.ve .se-plain {
+  background: linear-gradient(#5f7d64, #35493c);
+  border-color: #c2a259;
+}
+.ve .se-hangar {
+  background: #1d2c26;
+  border-color: #c2a259;
+}
+.ve .se-stats {
+  width: 226px;
+  background: rgba(20, 33, 28, 0.88);
+}
+.ve .se-bar {
+  grid-template-columns: 58px 1fr 48px;
+}
+.ve .se-label,
+.ve .se-load {
+  color: #b9cbb6;
+}
+.ve .se-value {
+  white-space: nowrap;
+}
+.ve .se-track i {
+  background: #d9b25a;
+}
+.ve .se-note {
+  background: rgba(24, 38, 32, 0.95);
+}
+.ve .se-head {
+  grid-column: 1 / -1;
+  margin: 2px 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #dcc48a;
+}
+.ve-frames {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  margin-top: 8px;
+}
+.ve .ve-frame {
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--ce-line);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 11px;
+  color: #dfe8da;
+}
+.ve .ve-frame:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.ve .ve-frame[aria-pressed="true"] {
+  color: #2a1f05;
+  background: linear-gradient(#f6d47c, #cf9c33);
+}
+.ve .ve-frame[aria-disabled="true"]:not([aria-pressed="true"]) {
+  opacity: 0.38;
+}
+.ve .ve-renew {
+  width: 100%;
+  margin-top: 8px;
+}
+.ve-kinds {
+  position: absolute;
+  right: 240px;
+  top: 12px;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 22px;
+  border: 1px solid rgba(201, 164, 84, 0.6);
+  background: rgba(20, 33, 28, 0.9);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+.ve .ve-kind {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px 0 10px;
+  border-radius: 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #e4e9d6;
+}
+.ve .ve-kind svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  --ce-ink: #26382f;
+}
+.ve .ve-kind:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.ve .ve-kind[aria-pressed="true"] {
+  color: #2a1f05;
+  background: linear-gradient(#f6d47c, #cf9c33);
+}
+.ve.ce-driving .ve-kinds {
+  display: none;
+}
+.ve-dial {
+  min-width: 170px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1100px) {
+  .ve .se-stats {
+    width: 190px;
+  }
+  .ve-kinds {
+    right: 200px;
+  }
+  .ve .ve-kind {
+    padding: 0 10px 0 8px;
+    gap: 5px;
+  }
+  /* Only the one in hand says its name: four of them would run under the bar of modes. */
+  .ve .ve-kind:not([aria-pressed="true"]) span {
+    display: none;
+  }
+  .ve .ve-frame {
+    font-size: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .ve .se-stats {
+    width: 150px;
+  }
+  .ve .se-bar {
+    grid-template-columns: 1fr auto;
+  }
+  .ve-frames {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ve-kinds {
+    right: 158px;
+    flex-direction: column;
+    border-radius: 14px;
+  }
+}

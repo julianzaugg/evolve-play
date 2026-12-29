@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Evolve - spherical planet</title>
+    <link rel="stylesheet" href="./shared/spike.css" />
+    <style>
+      main {
+        grid-template-rows: 1fr;
+      }
+      .stage {
+        background: #000;
+        touch-action: none;
+      }
+      .stage canvas {
+        cursor: grab;
+      }
+      .stage canvas:active {
+        cursor: grabbing;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 92px 1fr 48px;
+        align-items: center;
+        gap: 8px;
+        margin: 6px 0;
+      }
+      .row span:last-child {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+      }
+      .row input[type="range"] {
+        width: 100%;
+        accent-color: var(--accent);
+      }
+      .seed {
+        display: flex;
+        gap: 6px;
+        margin: 8px 0 12px;
+      }
+      .seed input {
+        flex: 1;
+        min-width: 0;
+        font: inherit;
+        padding: 5px 8px;
+        border: 1px solid var(--panel-border);
+        border-radius: 6px;
+        background: var(--card);
+        color: var(--fg);
+      }
+      aside h3 {
+        margin-top: 16px;
+      }
+      .hint {
+        line-height: 1.5;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <aside>
+      <h1>Evolve - spherical planet</h1>
+      <p class="sub">The seeded world on a true sphere, with one continuous zoom from orbit to the ground. The same fields as the map, sampled on the sphere, so the geography is a sibling of the map's, not a copy.</p>
+      <div class="seed">
+        <input id="seed" type="text" aria-label="Seed" spellcheck="false" />
+        <button id="apply-seed" type="button">Go</button>
+        <button id="random-seed" type="button">New</button>
+      </div>
+      <h3>Body</h3>
+      <div class="buttons" id="kinds">
+        <button type="button" data-kind="earthlike">Earth-like</button>
+        <button type="button" data-kind="alien">Alien</button>
+        <button type="button" data-kind="arid">Arid</button>
+        <button type="button" data-kind="ocean">Ocean</button>
+        <button type="button" data-kind="cold">Tundra</button>
+        <button type="button" data-kind="ice">Ice</button>
+        <button type="button" data-kind="hot">Hothouse</button>
+        <button type="button" data-kind="lava">Molten</button>
+        <button type="button" data-kind="moon">Moon</button>
+      </div>
+      <h3>Views</h3>
+      <div class="buttons" id="views">
+        <button type="button" data-view="orbit">Orbit</button>
+        <button type="button" data-view="continent">Continent</button>
+        <button type="button" data-view="coast">Coast</button>
+        <button type="button" data-view="ground">Ground</button>
+      </div>
+      <h3>Sky</h3>
+      <label class="row"><span>Hour</span><input id="hour" type="range" min="0" max="24" step="0.05" /><span id="hour-v"></span></label>
+      <label class="row"><span>Cloud cover</span><input id="cover" type="range" min="0" max="1" step="0.01" /><span id="cover-v"></span></label>
+      <label class="row"><span>Wind speed</span><input id="speed" type="range" min="0" max="40" step="1" /><span id="speed-v"></span></label>
+      <div class="buttons">
+        <button id="spin" type="button" aria-pressed="false">Day cycle</button>
+      </div>
+      <h3>Terrain</h3>
+      <label class="row"><span>Relief</span><input id="relief" type="range" min="20" max="300" step="5" /><span id="relief-v"></span></label>
+      <h3>Debug</h3>
+      <div class="buttons">
+        <button id="tint" type="button" aria-pressed="false">LOD levels</button>
+        <button id="wire" type="button" aria-pressed="false">Wireframe</button>
+        <button id="freeze" type="button" aria-pressed="false">Freeze LOD</button>
+      </div>
+    </aside>
+    <main>
+      <div class="stage" id="stage">
+        <canvas id="view"></canvas>
+        <div class="hud" id="hud"></div>
+        <div class="hint">Scroll to zoom · drag to turn the globe or pan · right-drag (or shift-drag) to turn and tilt · WASD, Q/E</div>
+      </div>
+    </main>
+    <script type="module" src="./planet-sphere.js"></script>
+  </body>
+</html>

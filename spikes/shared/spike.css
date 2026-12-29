@@ -1,0 +1,263 @@
+:root {
+  color-scheme: light dark;
+  --bg: #eef0ea;
+  --panel: #fbfbf8;
+  --panel-border: #d9dcd3;
+  --fg: #1d201b;
+  --muted: #687064;
+  --accent: #3c7a4a;
+  --accent-fg: #ffffff;
+  --card: #ffffff;
+  --card-hover: #f1f5ee;
+  --track: #d6dbd0;
+  --stage: #1a2420;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111411;
+    --panel: #181c18;
+    --panel-border: #2a302a;
+    --fg: #e3e6df;
+    --muted: #8e968a;
+    --accent: #6fbf7e;
+    --accent-fg: #0d140f;
+    --card: #1d221d;
+    --card-hover: #252b25;
+    --track: #343b33;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  overflow: hidden;
+}
+
+aside {
+  background: var(--panel);
+  border-right: 1px solid var(--panel-border);
+  overflow-y: auto;
+  padding: 16px 16px 32px;
+}
+
+aside h1 {
+  font-size: 16px;
+  margin: 0 0 2px;
+}
+
+aside .sub {
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+
+aside h3 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 16px 0 6px;
+}
+
+.gene {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 8px;
+  margin-bottom: 4px;
+  cursor: default;
+}
+
+.gene-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gene-value {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+
+.gene input {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 2px 0 4px;
+  accent-color: var(--accent);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+button {
+  font: inherit;
+  border: 1px solid var(--panel-border);
+  background: var(--card);
+  color: var(--fg);
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--card-hover);
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: transparent;
+}
+
+button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: transparent;
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.segmented button {
+  border: 0;
+  border-radius: 0;
+}
+
+main {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.stage {
+  position: relative;
+  min-height: 0;
+  background: var(--stage);
+}
+
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hud {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #f2f4ef;
+  font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  pointer-events: none;
+  white-space: pre;
+}
+
+.hint {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  color: rgba(242, 244, 239, 0.75);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.offspring {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--panel-border);
+  background: var(--panel);
+}
+
+.offspring .card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+}
+
+.offspring canvas {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  display: block;
+  background: var(--stage);
+}
+
+.offspring .label {
+  padding: 5px 7px 6px;
+  font-size: 11px;
+  color: var(--muted);
+  min-height: 3.2em;
+}
+
+.offspring .label strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  body {
+    grid-template-columns: 1fr;
+    grid-template-rows: 46vh 1fr;
+    overflow: auto;
+  }
+  main {
+    order: 1;
+    min-height: 70vh;
+  }
+  aside {
+    order: 2;
+    border-right: 0;
+    border-top: 1px solid var(--panel-border);
+  }
+  .offspring {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.reference {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.reference select {
+  font: inherit;
+  font-size: 13px;
+  color: var(--fg);
+  background: var(--card);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  padding: 5px 6px;
+}

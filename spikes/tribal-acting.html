@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Evolve - feelings and work, acted out</title>
+    <!--
+      Every feeling and every kind of work a tribe acts out (src/render/anim/clips/), by the six peoples that can lead one, through
+      the very cast the game draws them with, from as far off as it is played. `?does=cheer&far=24&people=all&strength=0&once=0`;
+      `sheet=feelings|work|fire` shows many at once, by one people. Debug hook: window.__acting = { cast, stage, set(options), advance(seconds), acts }.
+    -->
+    <style>
+      :root { color-scheme: dark; --bg: #2a343b; --panel: rgba(18, 26, 31, 0.92); --fg: #eef2ef; --muted: #a9b6b6; --line: rgba(220, 240, 240, 0.16); --hot: #f0b45c; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--fg); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+      body { display: grid; grid-template-columns: 236px minmax(0, 1fr); }
+      aside { overflow: auto; padding: 14px; background: var(--panel); border-right: 1px solid var(--line); }
+      h1 { font-size: 16px; margin: 0 0 4px; }
+      h2 { font-size: 12.5px; margin: 14px 0 6px; color: var(--muted); font-weight: 600; }
+      p { margin: 0; color: var(--muted); font-size: 12.5px; }
+      .keys { display: flex; flex-wrap: wrap; gap: 5px; }
+      button { font: inherit; font-size: 13px; color: var(--fg); background: rgba(255, 255, 255, 0.07); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; cursor: pointer; }
+      button:hover { background: rgba(255, 255, 255, 0.14); }
+      button[aria-pressed="true"] { background: var(--hot); border-color: var(--hot); color: #241a0a; font-weight: 600; }
+      label { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 13px; margin-top: 6px; }
+      input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--hot); }
+      button:focus-visible, input:focus-visible { outline: 2px solid var(--hot); outline-offset: 2px; }
+      main { position: relative; min-width: 0; }
+      canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      #names span { position: absolute; transform: translate(-50%, 0); font-size: 12.5px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); white-space: nowrap; pointer-events: none; }
+      a { color: var(--muted); font-size: 12.5px; }
+      @media (max-width: 700px) { body { grid-template-columns: 1fr; grid-template-rows: 45% 1fr; } aside { border-right: 0; border-bottom: 1px solid var(--line); } }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <aside>
+      <h1>Feelings and work</h1>
+      <p>Drag to look round, scroll to come nearer.</p>
+      <div id="acts"></div>
+      <h2>Many at once</h2>
+      <div class="keys" id="sheets"></div>
+      <h2>Who</h2>
+      <div class="keys" id="peoples"></div>
+      <h2>How</h2>
+      <label>Camera distance <output id="farOut"></output><input id="far" type="range" min="4" max="48" step="1" /></label>
+      <label>How strongly they act <output id="strengthOut"></output><input id="strength" type="range" min="0" max="2" step="0.05" /></label>
+      <label>Walking <output id="walkOut"></output><input id="walk" type="range" min="0" max="1" step="0.1" /></label>
+      <div class="keys" style="margin-top: 8px"><button id="slow" type="button">Slow motion</button><button id="again" type="button">Once more</button></div>
+      <p style="margin-top: 12px"><a href="./index.html">All test pages</a></p>
+    </aside>
+    <main><canvas id="view"></canvas><div id="names"></div></main>
+    <script type="module" src="./tribal-acting.js"></script>
+  </body>
+</html>

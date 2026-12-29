@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Evolve - out of the water</title>
+    <link rel="stylesheet" href="../src/ui/creature-editor/creature-editor.css" />
+    <link rel="stylesheet" href="../src/ui/brood-screen.css" />
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #a9c4cf; color: #f6f5ee; font: 15px/1.35 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
+      #start { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: #16232a; text-align: center; }
+      #start[hidden] { display: none; }
+      #start h1 { margin: 0; font-size: 28px; }
+      #start p { margin: 0; max-width: 520px; color: #c6d2d0; }
+      #start .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 760px; }
+      #start button, #start a { font: inherit; color: inherit; background: rgba(255, 255, 255, 0.12); border: 0; border-radius: 9px; padding: 8px 14px; cursor: pointer; text-decoration: none; }
+      #start button:hover, #start a:hover { background: rgba(255, 255, 255, 0.24); }
+      #start a.main { background: #f0c454; color: #2a2410; font-weight: 650; }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="landfall" hidden></div>
+    <div id="start">
+      <h1>Out of the water</h1>
+      <p id="said">Pick what the line was in the pool. Its body opens in the creature editor as it leaves the water, with only legs to add.</p>
+      <div class="row" id="lines"></div>
+      <div class="row"><a id="play" class="main" href="./creature-play.html?line=1" hidden>Live as it</a><a href="../">The game</a></div>
+    </div>
+    <script type="module" src="./landfall.js"></script>
+  </body>
+</html>

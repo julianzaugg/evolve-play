@@ -1,0 +1,170 @@
+/* The table between two species (trade-table.js), in place of the replies. */
+.contact .ct-trading .ct-top {
+  grid-template-columns: 200px 1fr;
+}
+.contact .ct-trading .ct-words {
+  margin: 12px 0 4px;
+  min-height: 3em;
+}
+.ct-table {
+  display: grid;
+  grid-template-columns: 1fr 190px 1fr;
+  gap: 14px;
+  margin-top: 12px;
+}
+.tt-side h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.tt-side ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  height: 296px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.tt-side li {
+  display: grid;
+  grid-template-columns: 24px 1fr auto auto auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+.tt-side li + li {
+  margin-top: 2px;
+}
+.tt-side li.tt-laid {
+  background: rgba(255, 224, 138, 0.13);
+}
+.tt-side li.tt-none {
+  opacity: 0.5;
+}
+.tt-text {
+  min-width: 0;
+  line-height: 1.25;
+}
+.tt-text span,
+.tt-text small {
+  display: block;
+}
+.tt-text small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.tt-side b {
+  min-width: 38px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.tt-step {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+}
+.tt-step:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.tt-middle {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.tt-middle button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.tt-why {
+  margin: 0;
+  min-height: 2.6em;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.tt-why[data-mood="good"] {
+  color: var(--good);
+}
+.tt-why[data-mood="bad"] {
+  color: var(--bad);
+}
+.tt-balance svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #9aa59a;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.tt-balance circle {
+  fill: #9aa59a;
+}
+.tt-balance .tt-bowl {
+  fill: #39443c;
+}
+.tt-balance[data-takes="true"] svg {
+  stroke: var(--good);
+}
+.tt-balance[data-takes="true"] circle {
+  fill: var(--good);
+}
+.tt-beam {
+  transform-origin: 100px 24px;
+  transform: rotate(calc(-1 * var(--tilt, 0deg)));
+  transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.tt-pan {
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.good-icon svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tt-beam,
+  .tt-pan {
+    transition: none;
+  }
+}
+@media (max-width: 680px) {
+  .contact .ct-trading .ct-top {
+    grid-template-columns: 1fr;
+  }
+  .ct-trading .ct-who {
+    display: none;
+  }
+  .ct-table {
+    grid-template-columns: 1fr;
+  }
+  .tt-side ul {
+    height: auto;
+    max-height: 184px;
+  }
+  .tt-balance {
+    max-width: 190px;
+    margin: 0 auto;
+  }
+  .tt-middle {
+    order: 3;
+  }
+}

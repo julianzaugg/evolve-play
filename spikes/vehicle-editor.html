@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Evolve - Vehicle editor test page</title>
+    <link rel="stylesheet" href="../src/ui/theme.css" />
+    <link rel="stylesheet" href="../src/ui/creature-editor/creature-editor.css" />
+    <link rel="stylesheet" href="../src/ui/ship-editor/ship-editor.css" />
+    <link rel="stylesheet" href="../src/ui/vehicle-editor/vehicle-editor.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #1d2c26;
+        color: var(--fg);
+        font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      #vehicle-editor {
+        z-index: 4;
+      }
+      #vehicle-editor .se-hangar {
+        bottom: 92px;
+        max-height: calc(100% - 162px);
+      }
+      #page {
+        position: fixed;
+        right: 0;
+        bottom: 41px;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 12px;
+        border-radius: 12px 0 0 0;
+        background: rgba(12, 16, 13, 0.82);
+        font-size: 12px;
+      }
+      #page a {
+        color: var(--gold);
+      }
+      #page button {
+        padding: 2px 8px;
+      }
+      #debug {
+        position: fixed;
+        right: 8px;
+        bottom: 84px;
+        z-index: 5;
+        margin: 0;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.6);
+        font: 11px/1.5 ui-monospace, Menlo, monospace;
+        white-space: pre;
+        pointer-events: none;
+      }
+      #after {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        gap: 12px;
+        text-align: center;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="after">
+      <p id="done">The works are as you left them.</p>
+      <p><button id="again" class="primary" type="button">Back to the works</button></p>
+    </div>
+    <div id="vehicle-editor"></div>
+    <div id="page">
+      <strong>Vehicle editor test page</strong>
+      <label>Your people know <select id="era" title="What the technology tree has opened: parts, frames and improvements follow it"></select></label>
+      <label>and breathe <select id="breath" title="Under the sea, only those who breathe air must take it down with them"><option value="air">air</option><option value="water">water</option></select></label>
+      <button id="copy" type="button" title="A link that holds this vehicle">Copy link</button>
+      <button id="show" type="button" aria-pressed="false">Numbers</button>
+      <a href="./">All test pages</a><a href="../">The game</a>
+    </div>
+    <pre id="debug" hidden></pre>
+    <script type="module" src="./vehicle-editor.js"></script>
+  </body>
+</html>

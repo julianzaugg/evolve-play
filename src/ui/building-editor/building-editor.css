@@ -1,0 +1,216 @@
+/* The building editor: the yard's frame (creature-editor.css and ship-editor.css, which must come first) in the
+   colours of earth and straw. */
+#building-editor {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+.be {
+  --ce-ink: #33210f;
+  --ce-panel: rgba(56, 40, 26, 0.92);
+  --ce-bar: linear-gradient(#6a4e33, #3f2c1b 46%, #2a1c10);
+  --ce-line: rgba(235, 205, 160, 0.26);
+  --ce-lit: #f0c04a;
+  background: #9fb7a0;
+}
+.be .ce-palette {
+  border-right-color: rgba(214, 178, 120, 0.55);
+}
+.be .ce-strip {
+  padding-right: 90px;
+}
+.be .ce-tab {
+  color: #ecc98c;
+}
+.be .se-plain {
+  background: linear-gradient(#9a7448, #5d4126);
+  border-color: #c39a63;
+}
+.be .se-hangar {
+  background: #2f2115;
+  border-color: #c39a63;
+}
+.be .se-note {
+  background: rgba(48, 33, 20, 0.95);
+}
+/* Under the bar of modes: the ages, and what this one builds with. */
+.be-ages {
+  position: absolute;
+  right: 14px;
+  top: 10px;
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+}
+.be-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* On land, or on the sea floor. */
+.be-places {
+  display: flex;
+  gap: 3px;
+  padding: 5px;
+  border-radius: 23px;
+  background: rgba(48, 33, 20, 0.86);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+.be-places[hidden] {
+  display: none;
+}
+.be .be-place {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px 0 9px;
+  border-radius: 17px;
+  font-weight: 600;
+  color: #f1dcb8;
+}
+.be .be-place svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  --ce-ink: #4c3722;
+}
+.be .be-place:hover:not([aria-pressed="true"]) {
+  background: rgba(255, 255, 255, 0.1);
+}
+.be .be-place[aria-pressed="true"] {
+  color: #3a2608;
+  background: linear-gradient(#ffe08f, #e2a92f);
+}
+.be-agerow {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 5px 7px;
+  border-radius: 23px;
+  background: rgba(48, 33, 20, 0.86);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+.be .be-age {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  color: #cdb288;
+  background: #4c3722;
+}
+.be-age svg {
+  width: 19px;
+  height: 19px;
+}
+/* The road from one age to the next. */
+.be-age:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 16px;
+  width: 12px;
+  height: 3px;
+  background: #6d5133;
+}
+.be-age.past:not(:first-child)::before,
+.be-age[aria-pressed="true"]:not(:first-child)::before {
+  background: #d3a040;
+}
+.be .be-age.past {
+  color: #f6d98f;
+}
+.be .be-age:hover:not(:disabled):not([aria-pressed="true"]) {
+  background: #6d5133;
+}
+.be .be-age[aria-pressed="true"] {
+  color: #3a2608;
+  background: linear-gradient(#ffe08f, #e2a92f);
+}
+.be .be-age:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.be-said {
+  display: grid;
+  justify-items: end;
+  padding: 4px 13px 5px;
+  border-radius: 12px;
+  background: rgba(48, 33, 20, 0.72);
+  font-size: 12px;
+  line-height: 1.35;
+  color: #ecd6b0;
+}
+.be-said strong {
+  font-size: 14px;
+  color: #ffe08f;
+}
+/* The kinds of building, down the right. */
+.be-kinds {
+  position: absolute;
+  right: 14px;
+  top: 112px;
+  display: grid;
+  justify-items: stretch;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 17px;
+  background: rgba(48, 33, 20, 0.82);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+.be .be-kind {
+  position: relative;
+  height: 27px;
+  padding: 0 14px 0 24px;
+  border-radius: 13px;
+  font-weight: 600;
+  text-align: left;
+  color: #f1dcb8;
+}
+.be .be-kind:hover:not([aria-pressed="true"]) {
+  background: rgba(255, 255, 255, 0.1);
+}
+.be .be-kind[aria-pressed="true"] {
+  color: #3a2608;
+  background: linear-gradient(#ffe08f, #e2a92f);
+}
+/* One designed by hand. */
+.be-kind.own::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8fe04a;
+  box-shadow: 0 0 0 1px rgba(20, 40, 8, 0.6);
+}
+.be .se-head {
+  grid-column: 1 / -1;
+  margin: 2px 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ecc98c;
+}
+@media (max-width: 1100px) {
+  .be-line {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 5px;
+  }
+  .be-line:has(.be-places:not([hidden])) ~ .be-said {
+    display: none;
+  }
+}
+@media (max-height: 560px) {
+  .be-kinds {
+    top: 100px;
+  }
+  .be .be-kind {
+    height: 23px;
+  }
+}

@@ -1,0 +1,598 @@
+/* The Creature editor, laid out as Spore's was: a deep teal palette down the left with its tabs along the top and its right
+   edge bowed, the creature in the glade beside it, three round buttons between them, badges at the top right, and a slim
+   bar along the bottom. Icons, not words; a part's name and what a handle does show only while the pointer rests there. */
+.ce {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #e6f1f5;
+  font: 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  --ce-ink: #14262f;
+  --ce-panel: rgba(18, 40, 52, 0.9);
+  --ce-bar: linear-gradient(#3a5767, #1b303c 46%, #12222c);
+  --ce-line: rgba(150, 200, 220, 0.24);
+  --ce-lit: #8fe04a;
+  --ce-side: clamp(236px, 36vw, 470px);
+}
+.ce * {
+  box-sizing: border-box;
+}
+.ce button {
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.ce button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+.ce svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ce-view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* The palette. */
+.ce-palette {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 40px;
+  width: var(--ce-side);
+  display: flex;
+  flex-direction: column;
+  background: var(--ce-panel);
+  border-right: 2px solid rgba(120, 165, 185, 0.5);
+  border-top-right-radius: 74px 420px;
+  box-shadow: 4px 0 22px rgba(6, 18, 26, 0.45);
+  overflow: hidden;
+}
+.ce-strip {
+  display: flex;
+  gap: 2px;
+  height: 46px;
+  flex: none;
+  padding: 0 64px 0 14px;
+  background: var(--ce-bar);
+  border-bottom: 1px solid #0a171e;
+}
+.ce-tab {
+  flex: 1;
+  max-width: 74px;
+  display: grid;
+  place-items: center;
+  color: #c9dbe2;
+  border-radius: 14px 14px 0 0;
+}
+.ce-tab svg {
+  width: 27px;
+  height: 27px;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6));
+}
+.ce-tab:hover {
+  color: #fff;
+}
+.ce-tab[aria-selected="true"] {
+  color: #16330a;
+  background: linear-gradient(#b8f07a, #69c22c);
+  margin-top: 5px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 14px rgba(143, 224, 74, 0.45);
+}
+.ce-tab[aria-selected="true"] svg {
+  filter: none;
+}
+.ce-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-content: start;
+  gap: 6px 4px;
+  padding: 14px 34px 14px 14px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.ce-gap {
+  grid-column: 1 / -1;
+  height: 12px;
+}
+.ce .ce-tile {
+  position: relative;
+  aspect-ratio: 1;
+  cursor: grab;
+  touch-action: none;
+}
+.ce-tile img {
+  position: absolute;
+  inset: 4%;
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
+  transition: transform 0.12s ease-out;
+}
+.ce-tile:hover img,
+.ce-tile:focus-visible img {
+  transform: scale(1.22);
+}
+.ce-tile:hover {
+  z-index: 1;
+}
+.ce-tile.locked {
+  cursor: default;
+}
+.ce-tile.locked img {
+  filter: grayscale(1) brightness(0.42);
+  transform: none;
+}
+.ce-tile.pending img {
+  opacity: 0;
+}
+.ce-tile.pending::after {
+  content: "";
+  position: absolute;
+  inset: 38%;
+  border-radius: 50%;
+  border: 2px solid rgba(200, 225, 235, 0.45);
+  border-right-color: transparent;
+  animation: ce-spin 0.9s linear infinite;
+}
+@keyframes ce-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* Paint. */
+.ce-painting .ce-tab[aria-selected="true"] {
+  color: #c9dbe2;
+  background: none;
+  margin-top: 0;
+  box-shadow: none;
+}
+.ce-grid.paint {
+  display: block;
+  padding: 12px 36px 14px 14px;
+}
+.ce-pages {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.ce .ce-page {
+  padding: 5px 4px;
+  font-weight: 600;
+  color: #c9dbe2;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.ce .ce-page[aria-selected="true"] {
+  color: #16330a;
+  background: linear-gradient(#b8f07a, #69c22c);
+}
+.ce-wells {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.ce .ce-well {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 2px 4px;
+  font-size: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ce-line);
+}
+.ce-well i {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  box-shadow: inset -4px -5px 8px rgba(0, 0, 0, 0.3), inset 3px 4px 6px rgba(255, 255, 255, 0.3), 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.ce .ce-well[aria-pressed="true"] {
+  border-color: var(--ce-lit);
+  background: rgba(143, 224, 74, 0.16);
+}
+.ce-hues {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.ce-tints {
+  grid-template-columns: repeat(8, 1fr);
+  padding-top: 12px;
+  border-top: 1px solid var(--ce-line);
+}
+.ce .ce-hue {
+  aspect-ratio: 1;
+  border-radius: 5px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.ce .ce-own {
+  border-radius: 50%;
+}
+.ce-hue[aria-pressed="true"] {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+.ce-looks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px 6px;
+  margin-bottom: 14px;
+}
+.ce .ce-look {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 2px 2px 4px;
+  font-size: 12px;
+  color: #c9dbe2;
+  border-radius: 12px;
+  border: 2px solid transparent;
+}
+.ce-look canvas {
+  width: 100%;
+  max-width: 108px;
+  height: auto;
+  aspect-ratio: 1;
+}
+.ce .ce-look:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+.ce .ce-look[aria-pressed="true"] {
+  color: #fff;
+  border-color: var(--ce-lit);
+  background: rgba(143, 224, 74, 0.14);
+}
+.ce-shade-name {
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: #c9dbe2;
+}
+.ce-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.ce .ce-choice {
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--ce-line);
+}
+.ce .ce-choice[aria-pressed="true"] {
+  color: #16330a;
+  border-color: transparent;
+  background: linear-gradient(#b8f07a, #69c22c);
+}
+.ce-slider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.ce-slider span {
+  width: 92px;
+  flex: none;
+  color: #c9dbe2;
+}
+.ce-slider input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--ce-lit);
+}
+
+/* Build, test drive, paint. */
+.ce-modes {
+  position: absolute;
+  left: calc(var(--ce-side) + 6px);
+  top: 5px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.ce .ce-mode {
+  width: 46px;
+  height: 46px;
+  padding: 10px;
+  border-radius: 50%;
+  color: #dff3ff;
+  background: radial-gradient(circle at 38% 26%, #5fb2e0, #1f6796 58%, #0f3b5b);
+  border: 2px solid #12252f;
+  box-shadow: 0 0 0 1px rgba(170, 215, 235, 0.45), 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+.ce .ce-mode.drive,
+.ce .ce-mode.small {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+}
+.ce .ce-mode:hover {
+  filter: brightness(1.18);
+}
+.ce .ce-mode[aria-pressed="true"] {
+  color: #163208;
+  background: radial-gradient(circle at 38% 26%, #dcffb0, #7fd43a 56%, #3f8f14);
+}
+.ce-medium {
+  display: none;
+}
+
+/* What it can do. */
+.ce-stats {
+  position: absolute;
+  right: 0;
+  top: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+.ce-badges {
+  display: flex;
+  gap: 3px;
+  padding: 3px 8px 3px 4px;
+  border-radius: 13px 0 0 13px;
+  background: rgba(16, 36, 48, 0.78);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+.ce-badge {
+  position: relative;
+  width: 25px;
+  height: 21px;
+  padding: 3px 8px 3px 3px;
+  border-radius: 5px;
+  color: #fff;
+  background: var(--b);
+}
+.ce-badge svg {
+  width: 15px;
+  height: 15px;
+}
+.ce-badge b {
+  position: absolute;
+  right: 2px;
+  top: -1px;
+  font-size: 10px;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.7);
+}
+.ce-badge.none {
+  opacity: 0.38;
+}
+.ce-badge.up b {
+  color: #c9ff8f;
+}
+.ce-badge.down b {
+  color: #ffb39c;
+}
+.ce-badges.sense {
+  --b: linear-gradient(#5a8fd6, #2a5ba6);
+}
+.ce-badges.fight {
+  --b: linear-gradient(#ea6a5a, #b22a20);
+}
+.ce-badges.feed {
+  --b: linear-gradient(#6fc65a, #2f8a2a);
+}
+.ce-badges.pace {
+  --b: linear-gradient(#6c8391, #3b4f5b);
+}
+
+/* The bar along the bottom. */
+.ce-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40px;
+  background: var(--ce-bar);
+  border-top: 1px solid rgba(150, 200, 220, 0.4);
+}
+.ce-middle {
+  position: absolute;
+  left: calc(var(--ce-side) + 14px);
+  top: 5px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.ce-name {
+  width: 172px;
+  height: 29px;
+  padding: 0 12px;
+  text-align: center;
+  font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #eef7fa;
+  background: linear-gradient(#101e27, #22394a);
+  border: 1px solid #4b6b7b;
+  border-radius: 14px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.ce-name:focus {
+  outline: 2px solid var(--ce-lit);
+}
+.ce .ce-small {
+  width: 27px;
+  height: 27px;
+  padding: 5px;
+  border-radius: 50%;
+  color: #dcebf1;
+  background: radial-gradient(circle at 38% 28%, #6b8896, #2b4350);
+}
+.ce .ce-small:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.ce .ce-small:not(:disabled):hover {
+  filter: brightness(1.25);
+}
+.ce-ending {
+  position: absolute;
+  right: 10px;
+  top: 3px;
+  display: flex;
+  gap: 7px;
+}
+.ce .ce-end {
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border-radius: 50%;
+  border: 2px solid #12252f;
+  box-shadow: 0 0 0 1px rgba(170, 215, 235, 0.4);
+  color: #fff;
+}
+.ce .ce-end:hover {
+  filter: brightness(1.15);
+}
+.ce .ce-end.cancel {
+  background: radial-gradient(circle at 38% 28%, #f08b7a, #b0261c 60%, #6d120d);
+}
+.ce .ce-end.done {
+  background: radial-gradient(circle at 38% 28%, #c6f58c, #58b324 60%, #2d6f0d);
+}
+
+/* A few words by the pointer. */
+.ce-tip {
+  position: absolute;
+  z-index: 4;
+  max-width: 230px;
+  padding: 5px 10px 6px;
+  border-radius: 9px;
+  background: rgba(12, 28, 38, 0.93);
+  border: 1px solid var(--ce-line);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.ce-tip.show {
+  opacity: 1;
+}
+.ce-tip b {
+  display: block;
+  font-weight: 600;
+}
+.ce-tip span {
+  display: block;
+  margin-top: 1px;
+  font-size: 12px;
+  color: #a9c3cf;
+}
+body.ce-grabbing,
+body.ce-grabbing * {
+  cursor: grabbing !important;
+}
+
+/* The test drive has the window to itself. */
+.ce-drivehint {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  gap: 14px;
+  padding: 7px 16px;
+  white-space: nowrap;
+  border-radius: 16px;
+  background: rgba(12, 28, 38, 0.8);
+  color: #c4d8e1;
+  font-size: 12px;
+}
+.ce-drivehint kbd {
+  display: inline-block;
+  min-width: 18px;
+  margin-right: 2px;
+  padding: 0 4px;
+  text-align: center;
+  font: 600 11px/17px system-ui, sans-serif;
+  color: #fff;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.ce-driving .ce-palette,
+.ce-driving .ce-stats,
+.ce-driving .ce-bottom,
+.ce-driving .ce-tip {
+  display: none;
+}
+.ce-driving .ce-modes {
+  left: 12px;
+  top: 10px;
+}
+.ce-driving .ce-medium {
+  display: flex;
+  gap: 4px;
+  position: absolute;
+  left: 160px;
+  top: 15px;
+}
+.ce-driving .ce-drivehint {
+  display: flex;
+}
+@media (max-width: 760px) {
+  .ce {
+    --ce-side: 176px;
+  }
+  /* A shallower bow, which in a narrow palette cut off the last tab. */
+  .ce-palette {
+    border-top-right-radius: 30px 260px;
+  }
+  .ce-strip {
+    padding: 0 14px 0 4px;
+  }
+  .ce-tab svg {
+    width: 21px;
+    height: 21px;
+  }
+  .ce-grid {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 10px 20px 10px 8px;
+  }
+  .ce-hues {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .ce-tints {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .ce-pages,
+  .ce-wells,
+  .ce-looks {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ce-name {
+    width: 104px;
+  }
+  .ce-middle {
+    left: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ce-tile img,
+  .ce-tip {
+    transition: none;
+  }
+}
