@@ -27,10 +27,10 @@ const STONE_ROOT = 1.5;
 /** How far under the play plane its waist lies, over its radius: its top comes nearly up to the plane. */
 const STONE_SUNK = 0.62;
 /** How much of the water's colour lies over a stone's top, and over its flanks at the waist. */
-const WATER_TOP = 0.3;
-const WATER_WAIST = 0.8;
+const WATER_TOP = 0.07;
+const WATER_WAIST = 0.55;
 /** How much of the water's colour the algae on it take. */
-const WATER_ALGAE = 0.36;
+const WATER_ALGAE = 0.24;
 /** World units of rock edge per algal strand, and a strand's longest reach out from the stone (as in 2D). */
 const STRAND_EVERY = 1.6;
 const STRAND_LENGTH = 6.5;
